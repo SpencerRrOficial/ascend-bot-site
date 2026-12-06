@@ -25,7 +25,8 @@
       <p><strong>Resumo:</strong> o Ascend Bot guarda só o necessário para funcionar em cada servidor
       (configurações, avisos de moderação, sorteios). <strong>Ele não guarda o texto das mensagens.</strong>
       Os dados de um servidor são apagados quando o bot é removido dele, ou quando o dono do servidor usa
-      <code>/apagar_dados</code>.</p>
+      <code>/apagar_dados</code>. Se você vincular sua conta do Roblox com <code>/verificar</code>, o bot guarda
+      qual conta do Roblox é sua até você usar <code>/desvincular</code>.</p>
     </div>
 
     <h2>1. Quem somos</h2>
@@ -53,6 +54,15 @@
       <tr><td><strong>Pessoas confiáveis da segurança</strong>: IDs de membros liberados pelo dono do servidor</td>
         <td>Permitir que essas pessoas adicionem bots e apps quando a segurança está ligada</td>
         <td>Até o dono remover, apagar os dados ou o bot sair do servidor</td></tr>
+      <tr><td><strong>Binds do Roblox</strong>: IDs e nomes de grupos, ranks, insígnias e gamepasses do Roblox
+        escolhidos pela administração, e os IDs dos cargos ligados a eles; modelo de apelido</td>
+        <td>Dar os cargos certos a quem verificar a conta do Roblox</td>
+        <td>Enquanto o bot estiver no servidor (ou até a administração remover)</td></tr>
+      <tr><td><strong>Vínculo com o Roblox</strong> (só de quem usar <code>/verificar</code>): seu ID do Discord,
+        o ID e o nome de usuário da sua conta do Roblox e a data do vínculo</td>
+        <td>Dar a você os cargos ligados ao Roblox. O vínculo é seu e vale em todos os servidores que usam o
+        bot, para você não ter que verificar de novo em cada um</td>
+        <td>Até você usar <code>/desvincular</code> (apagado na hora)</td></tr>
     </table>
 
     <h2>3. O que o bot lê, mas não guarda</h2>
@@ -69,6 +79,10 @@
         O bot não guarda uma cópia; o registro fica no Discord, sob controle da administração do servidor.</li>
       <li><strong>Imagens do <code>/publicar</code>.</strong> São enviadas junto com a mensagem publicada no
         Discord e não ficam guardadas pelo bot.</li>
+      <li><strong>Dados públicos do Roblox.</strong> Para verificar e atualizar cargos, o bot consulta nas APIs
+        públicas do Roblox a descrição do perfil (só para achar o código de verificação), o nome de exibição, a
+        foto do avatar, os grupos e ranks e se a conta tem certas insígnias ou gamepasses. Essas respostas ficam
+        no máximo um minuto na memória. <strong>O bot nunca pede sua senha nem acesso à sua conta do Roblox.</strong></li>
     </ul>
 
     <h2>4. Texto das mensagens nos logs (desligado por padrão)</h2>
@@ -84,6 +98,11 @@
         <a href="https://discord.com/privacy" rel="noopener">política de privacidade do Discord</a>);</li>
       <li><strong>Railway</strong>, o serviço de hospedagem onde o bot e o banco de dados ficam. Os servidores
         da hospedagem podem ficar fora do Brasil.</li>
+      <li><strong>Roblox</strong>, só quando você usa a verificação: o bot pergunta ao Roblox sobre a conta
+        informada (veja a <a href="https://www.roblox.com/info/privacy" rel="noopener">política de
+        privacidade do Roblox</a>). Nenhum dado do Discord é enviado ao Roblox.</li>
+      <li><strong>Membros dos servidores onde você está</strong>: eles podem ver
+        qual conta do Roblox você vinculou (<code>/perfil_roblox</code>).</li>
     </ul>
     <p>Podemos fornecer dados se formos obrigados por lei ou por ordem de autoridade competente.</p>
     <p>No servidor oficial do Ascend Studio, as configurações daquele servidor têm uma cópia de segurança num
@@ -95,6 +114,8 @@
         guarda sobre o servidor.</li>
       <li><strong>Remover o bot:</strong> quando o bot é removido de um servidor, os dados daquele servidor são
         apagados automaticamente.</li>
+      <li><strong>Vínculo com o Roblox:</strong> use <code>/desvincular</code> a qualquer momento. O vínculo é
+        apagado na hora, em todos os servidores.</li>
       <li><strong>Membros:</strong> peça à moderação do servidor para apagar seus avisos
         (<code>/limpar_avisos</code>) ou entre em contato conosco (seção 9) para pedir acesso, correção ou exclusão
         dos seus dados. Informe o ID do servidor e o seu ID do Discord.</li>
