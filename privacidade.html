@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de Privacidade — Ascend Bot</title>
+  <meta name="description" content="O que o Ascend Bot coleta, por quanto tempo guarda e como pedir a exclusão.">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header>
+    <div class="topo">
+      <a class="marca" href="./"><span>Ascend</span> Bot</a>
+      <nav>
+        <a href="termos.html">Termos de Uso</a>
+        <a href="privacidade.html" aria-current="page">Privacidade</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Política de Privacidade</h1>
+    <p class="data">Última atualização: 6 de dezembro de 2026</p>
+
+    <div class="resumo">
+      <p><strong>Resumo:</strong> o Ascend Bot guarda só o necessário para funcionar em cada servidor
+      (configurações, avisos de moderação, sorteios). <strong>Ele não guarda o texto das mensagens.</strong>
+      Os dados de um servidor são apagados quando o bot é removido dele, ou quando o dono do servidor usa
+      <code>/apagar_dados</code>.</p>
+    </div>
+
+    <h2>1. Quem somos</h2>
+    <p>O Ascend Bot ("bot") é um bot para Discord desenvolvido e mantido pelo <strong>Ascend Studio</strong>
+    ("nós"). Esta política explica quais dados o bot trata quando está em um servidor do Discord, para quê,
+    por quanto tempo e como você pode pedir a exclusão.</p>
+
+    <h2>2. Dados que o bot guarda</h2>
+    <p>Os dados ficam separados por servidor: as informações de um servidor nunca são usadas em outro.</p>
+    <table>
+      <tr><th>Dado</th><th>Para quê</th><th>Por quanto tempo</th></tr>
+      <tr><td><strong>Configuração do servidor</strong>: ID do servidor; IDs dos canais escolhidos (logs,
+        boas-vindas, anúncios, regras e outros); ID do cargo dado a quem entra; IDs dos cargos de aviso
+        ("pings"); recursos ligados ou desligados; última versão do bot anunciada</td>
+        <td>Fazer o bot funcionar do jeito que o servidor escolheu</td>
+        <td>Enquanto o bot estiver no servidor</td></tr>
+      <tr><td><strong>Avisos de moderação</strong>: ID do membro avisado, motivo escrito pelo moderador,
+        ID do moderador e data</td>
+        <td>Histórico de moderação do servidor (<code>/avisar</code>, <code>/avisos</code>)</td>
+        <td>Até um moderador apagar (<code>/limpar_avisos</code>), o dono apagar os dados ou o bot sair do servidor</td></tr>
+      <tr><td><strong>Sorteios</strong>: título, descrição, ID do responsável, IDs dos participantes e dos
+        vencedores, canal e horários</td>
+        <td>Contar participações, sortear e anunciar os vencedores</td>
+        <td>Até 30 dias depois do fim do sorteio</td></tr>
+      <tr><td><strong>Pessoas confiáveis da segurança</strong>: IDs de membros liberados pelo dono do servidor</td>
+        <td>Permitir que essas pessoas adicionem bots e apps quando a segurança está ligada</td>
+        <td>Até o dono remover, apagar os dados ou o bot sair do servidor</td></tr>
+    </table>
+
+    <h2>3. O que o bot lê, mas não guarda</h2>
+    <ul>
+      <li><strong>Mensagens.</strong> O bot lê as mensagens dos canais que pode ver para: responder quando é
+        mencionado; aplicar o filtro de palavrões e as proteções contra spam e convites, se o servidor ligar
+        esses recursos. <strong>O texto das mensagens não é gravado no nosso banco de dados.</strong></li>
+      <li><strong>Memória temporária.</strong> Para mostrar nos logs o que foi apagado ou editado, e para
+        o anti-spam, o anti-raid e a proteção contra ataques, o bot mantém por pouco tempo, só na memória,
+        mensagens recentes e contagens (por exemplo, quantas mensagens alguém mandou nos últimos segundos).
+        Isso some quando o bot reinicia.</li>
+      <li><strong>Eventos do servidor.</strong> Entradas, saídas, mudanças de cargo e apelido, canais de voz,
+        banimentos e outras ações são <strong>enviados ao canal de logs escolhido pelo próprio servidor</strong>.
+        O bot não guarda uma cópia; o registro fica no Discord, sob controle da administração do servidor.</li>
+      <li><strong>Imagens do <code>/publicar</code>.</strong> São enviadas junto com a mensagem publicada no
+        Discord e não ficam guardadas pelo bot.</li>
+    </ul>
+
+    <h2>4. Texto das mensagens nos logs (desligado por padrão)</h2>
+    <p>Em servidores novos, os logs <strong>não</strong> mostram o texto de mensagens apagadas ou editadas.
+    A administração do servidor pode ligar isso com <code>/registrar_conteudo</code> ou no
+    <code>/configurar</code>. Quando ligado, o texto é enviado só ao canal de logs do próprio servidor, e
+    cabe à administração avisar os membros de que isso acontece.</p>
+
+    <h2>5. Com quem os dados são compartilhados</h2>
+    <p>Não vendemos nem alugamos dados. Os dados passam apenas por:</p>
+    <ul>
+      <li><strong>Discord</strong>, a plataforma onde o bot funciona (veja a
+        <a href="https://discord.com/privacy" rel="noopener">política de privacidade do Discord</a>);</li>
+      <li><strong>Railway</strong>, o serviço de hospedagem onde o bot e o banco de dados ficam. Os servidores
+        da hospedagem podem ficar fora do Brasil.</li>
+    </ul>
+    <p>Podemos fornecer dados se formos obrigados por lei ou por ordem de autoridade competente.</p>
+    <p>No servidor oficial do Ascend Studio, as configurações daquele servidor têm uma cópia de segurança num
+    canal privado do próprio servidor oficial. Dados de outros servidores nunca entram nessa cópia.</p>
+
+    <h2>6. Como apagar os dados</h2>
+    <ul>
+      <li><strong>Dono do servidor:</strong> use <code>/apagar_dados</code> para apagar na hora tudo o que o bot
+        guarda sobre o servidor.</li>
+      <li><strong>Remover o bot:</strong> quando o bot é removido de um servidor, os dados daquele servidor são
+        apagados automaticamente.</li>
+      <li><strong>Membros:</strong> peça à moderação do servidor para apagar seus avisos
+        (<code>/limpar_avisos</code>) ou entre em contato conosco (seção 9) para pedir acesso, correção ou exclusão
+        dos seus dados. Informe o ID do servidor e o seu ID do Discord.</li>
+    </ul>
+
+    <h2>7. Seus direitos</h2>
+    <p>Você pode pedir confirmação de que tratamos seus dados, acesso, correção, exclusão e informações sobre
+    o compartilhamento, nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018). Respondemos
+    pelo canal de contato da seção 9.</p>
+
+    <h2>8. Idade mínima</h2>
+    <p>O bot é feito para usuários do Discord, que precisam ter a idade mínima exigida pelos Termos do
+    Discord no seu país (13 anos no Brasil).</p>
+
+    <h2>9. Contato</h2>
+    <p>Para dúvidas e pedidos sobre privacidade, abra uma solicitação em
+    <a href="https://github.com/SpencerRrOficial/ascend-bot-site/issues" rel="noopener">github.com/SpencerRrOficial/ascend-bot-site/issues</a>
+    ou fale com a equipe no servidor oficial do Ascend Studio no Discord. Não publique dados pessoais
+    sensíveis em solicitações públicas.</p>
+
+    <h2>10. Mudanças nesta política</h2>
+    <p>Se mudarmos esta política, atualizaremos esta página e a data no topo. Mudanças importantes também
+    serão avisadas no canal de atualizações do bot.</p>
+  </main>
+  <footer><div>© 2026 Ascend Studio. O Ascend Bot não é afiliado ao Discord.</div></footer>
+</body>
+</html>
