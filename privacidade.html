@@ -66,11 +66,14 @@
         exibição (escopos <code>openid</code> e <code>profile</code>); o acesso entregue pelo Roblox é usado uma
         única vez e revogado na hora, e nenhum token é guardado</td>
         <td>Até você usar <code>/desvincular</code> (apagado na hora)</td></tr>
-      <tr><td><strong>Plano do servidor</strong>: ID do servidor, data de fim do plano Pago, ID de quem da equipe
+      <tr><td><strong>Plano do servidor</strong>: ID do servidor, data de fim do plano PRO, ID de quem da equipe
         ativou e quando</td>
-        <td>Saber se o servidor tem o plano Pago e até quando</td>
-        <td>Enquanto houver plano Pago registrado. Fica guardado mesmo com <code>/apagar_dados</code> ou se o bot
-        sair do servidor, para o plano não se perder; peça a exclusão pelo contato (seção 9)</td></tr>
+        <td>Saber se o servidor tem o PRO e até quando</td>
+        <td>Enquanto o PRO estiver ativo (é apagado quando vence). Fica guardado mesmo com <code>/apagar_dados</code>
+        ou se o bot sair do servidor, para o plano não se perder; peça a exclusão pelo contato (seção 9)</td></tr>
+      <tr><td><strong>Rascunho de binds</strong>: binds do Roblox desativadas quando o PRO acaba</td>
+        <td>Reativar as binds quando o PRO for renovado</td>
+        <td>Até o PRO ser renovado, o dono apagar os dados ou o bot sair do servidor</td></tr>
     </table>
 
     <h2>3. O que o bot lê, mas não guarda</h2>
@@ -91,6 +94,9 @@
         públicas do Roblox a descrição do perfil (só para achar o código de verificação), o nome de exibição, a
         foto do avatar, os grupos e ranks e se a conta tem certas insígnias ou gamepasses. Essas respostas ficam
         no máximo um minuto na memória. <strong>O bot nunca pede sua senha nem acesso à sua conta do Roblox.</strong></li>
+      <li><strong>Quem adicionou o bot.</strong> Quando o bot entra num servidor, ele consulta o registro de
+        auditoria uma vez para saber quem o adicionou e enviar a essa pessoa uma mensagem privada com as
+        instruções e os planos. Isso não é guardado.</li>
     </ul>
 
     <h2>4. Texto das mensagens nos logs (desligado por padrão)</h2>
