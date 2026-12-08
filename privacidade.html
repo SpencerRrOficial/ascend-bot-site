@@ -27,7 +27,7 @@
       (configurações, avisos de moderação, sorteios). <strong>Ele não guarda o texto das mensagens.</strong>
       Os dados de um servidor são apagados quando o bot é removido dele, ou quando o dono do servidor usa
       <code>/apagar_dados</code>. Se você vincular sua conta do Roblox com <code>/verificar</code>, o bot guarda
-      qual conta do Roblox é sua até você usar <code>/desvincular</code>.</p>
+      qual conta do Roblox é sua até você usar <code>/desvincular</code>. A equipe do Ascend Studio <strong>não usa o Asky para ler, apagar ou mudar nada</strong> nos servidores dos clientes (veja a garantia de segurança nos <a href="termos.html">Termos de Uso</a>, seção 3).</p>
     </div>
 
     <h2>1. Quem somos</h2>
@@ -81,6 +81,11 @@
         Discord e a data do pedido</td>
         <td>Não mandar mais os avisos importantes da equipe do Ascend Studio para quem é dono de servidor</td>
         <td>Até você voltar a receber (<code>/avisos_do_ascend</code>)</td></tr>
+      <tr><td><strong>Estrutura do servidor</strong> (só se a administração usar <code>/estrutura asky</code>):
+        IDs dos canais, categorias e cargos que o Asky usa ou criou, quais itens novos foram autorizados, tipo de
+        boas-vindas escolhido, IDs dos cargos da staff, ID de quem montou e quando</td>
+        <td>Saber o que o Asky criou (para editar, reparar ou desfazer só isso) e mostrar quem montou e autorizou</td>
+        <td>Enquanto o bot estiver no servidor (ou até desfazer a estrutura ou usar <code>/apagar_dados</code>)</td></tr>
       <tr><td><strong>Nível e XP no servidor</strong> (só em servidores que criaram o sistema de níveis): seu ID
         do Discord, o ID do servidor, seu XP, quantas mensagens contaram XP, quantos minutos em call e o dia do
         último bônus diário. Durante um evento do servidor, também o XP ganho no evento</td>
@@ -108,7 +113,7 @@
       <li><strong>Memória temporária.</strong> Para mostrar nos logs o que foi apagado ou editado, e para
         o anti-spam, o anti-raid e a proteção contra ataques, o bot mantém por pouco tempo, só na memória,
         mensagens recentes e contagens (por exemplo, quantas mensagens alguém mandou nos últimos segundos).
-        Isso some quando o bot reinicia. No sistema de níveis, o bot guarda na memória a sua última mensagem
+        Isso some quando o bot reinicia. A <strong>trava anti-raid</strong> também conta, só na memória e por alguns minutos, quantos banimentos, expulsões e itens apagados cada moderador e cada servidor fizeram pelo Asky, para bloquear ações em massa. No sistema de níveis, o bot guarda na memória a sua última mensagem
         (simplificada) só para não dar XP a mensagens repetidas.</li>
       <li><strong>Eventos do servidor.</strong> Entradas, saídas, mudanças de cargo e apelido, canais de voz,
         banimentos e outras ações são <strong>enviados ao canal de logs escolhido pelo próprio servidor</strong>.
