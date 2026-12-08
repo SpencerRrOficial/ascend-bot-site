@@ -123,6 +123,15 @@
         XP dos 10 melhores de cada temporada global</td>
         <td>Mostrar o histórico de campeões (<code>/nivel campeoes</code>)</td>
         <td>Fica guardado como histórico; peça a exclusão pelo contato (seção 9)</td></tr>
+      <tr><td><strong>Convites</strong> (só em servidores com o sistema de convites ligado): para cada pessoa que
+        entra, o seu ID do Discord, o ID de quem convidou, o código do convite usado, a data da entrada, se você
+        saiu do servidor e se a conta era nova demais para contar (o Asky compara a data de criação da conta, sem
+        guardá-la). Também o código do link pessoal criado por <code>/convites meu-link</code> e os bônus de
+        convites dados pela staff (ID do membro e quantidade)</td>
+        <td>Mostrar quem convidou cada pessoa e montar o ranking de convites do servidor (<code>/convites ver</code>,
+        <code>/convites ranking</code>)</td>
+        <td>Enquanto o bot estiver no servidor (apagado com <code>/apagar_dados</code>, quando a staff zera o
+        ranking ou quando o bot sai). O sistema pode ser desligado em <code>/estrutura sistemas</code></td></tr>
     </table>
 
     <h2>3. O que o bot lê, mas não guarda</h2>
@@ -154,6 +163,9 @@
       <li><strong>Permissões do bot.</strong> De tempos em tempos o bot confere quais permissões tem em cada
         servidor. Se faltar alguma, envia uma mensagem privada ao dono do servidor explicando o que falta. O bot
         guarda só a lista de permissões já avisadas, para não repetir o mesmo aviso.</li>
+      <li><strong>Convites do servidor.</strong> Com o sistema de convites ligado, o bot lê a lista de convites do
+        servidor (código, quem criou e quantas vezes foi usado) para descobrir por qual convite cada pessoa entrou.
+        Essa lista fica só na memória e some quando o bot reinicia.</li>
     </ul>
 
     <h2>4. Texto das mensagens nos logs (desligado por padrão)</h2>
