@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Segurança — Asky</title>
+  <meta name="description" content="Como o Asky protege o seu servidor: o que ele nunca faz, a trava anti-raid, as permissões que usa e a verificação oficial do Roblox.">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header>
+    <div class="topo">
+      <a class="marca" href="./"><span>Asky</span></a>
+      <nav>
+        <a href="comandos.html">Comandos</a>
+        <a href="seguranca.html" aria-current="page">Segurança</a>
+        <a href="termos.html">Termos de Uso</a>
+        <a href="privacidade.html">Privacidade</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Segurança</h1>
+    <p class="data">Última atualização: 8 de dezembro de 2026</p>
+
+    <div class="resumo">
+      <p><strong>Resumo:</strong> o Asky é um produto do <strong>Ascend Studio</strong>. Mesmo com permissão de
+      <strong>Administrador</strong>, ele <strong>não faz raid</strong>, não apaga o que não criou e não age sozinho no
+      seu servidor. As regras abaixo estão no código do bot e nos nossos <a href="termos.html">Termos de Uso</a>.
+      Você escolhe quais sistemas usar, e as proteções automáticas vêm <strong>desligadas</strong>.</p>
+    </div>
+
+    <h2>1. O que o Asky nunca faz</h2>
+    <div class="cartoes">
+      <div class="cartao"><strong>🚫 Nunca faz raid</strong><span>Nem o Asky nem a equipe do Ascend Studio têm
+      autorização para apagar canais, banir em massa ou mudar as configurações do seu servidor por conta própria.</span></div>
+      <div class="cartao"><strong>🧱 Só mexe no que é dele</strong><span>O Asky nunca apaga canais ou cargos que não
+      criou. Ao montar a estrutura, ele pede sua autorização antes de criar cada item, e o "desfazer" apaga só o que
+      ele mesmo criou.</span></div>
+      <div class="cartao"><strong>👤 Só age quando pedem</strong><span>Banir, expulsar e silenciar só acontecem por
+      comando de quem tem a permissão do Discord para isso. O Asky não decide punir ninguém sozinho, a não ser que você
+      ligue o Filtro ou a Segurança.</span></div>
+      <div class="cartao"><strong>🏢 Equipe sem controle remoto</strong><span>Os comandos da equipe do Ascend Studio
+      funcionam só no servidor oficial e servem para avisos e planos. Nenhum deles bane, expulsa, apaga ou muda
+      permissões no seu servidor.</span></div>
+    </div>
+
+    <h2>2. Trava anti-raid própria</h2>
+    <p>Toda ação que apaga ou pune passa por limites fixos no código do Asky. Eles protegem o servidor mesmo se a conta
+    de alguém da staff for invadida:</p>
+    <table>
+      <tr><th>Ação</th><th>Limite por pessoa</th><th>Limite por servidor</th></tr>
+      <tr><td>Banir</td><td>10 a cada 10 minutos</td><td>30 a cada 10 minutos</td></tr>
+      <tr><td>Expulsar</td><td>15 a cada 10 minutos</td><td>40 a cada 10 minutos</td></tr>
+      <tr><td>Apagar canais ou cargos (só os criados pelo Asky)</td><td>—</td><td>60 por hora</td></tr>
+    </table>
+    <p>Se um limite do servidor é atingido, o Asky pausa as ações destrutivas ali por 10 minutos. Existe ainda uma
+    trava geral: se o total de ações somando todos os servidores sair do normal, o Asky pausa essas ações em todos
+    eles por 30 minutos. Cada bloqueio fica registrado no canal de registros.</p>
+
+    <h2>3. Você escolhe o que o Asky faz</h2>
+    <ul>
+      <li>Em <code>/estrutura sistemas</code> você liga e desliga cada sistema: boas-vindas, verificação do Roblox,
+      registros, moderação, tickets, níveis, sorteios, anúncios, cargos de aviso, sugestões, filtro e segurança.</li>
+      <li>Desligar um sistema não apaga nada. Os canais, os cargos e as configurações ficam guardados.</li>
+      <li>O <strong>Filtro</strong> e a <strong>Segurança</strong> agem sozinhos (apagam mensagens, removem bots
+      suspeitos), por isso vêm <strong>desligados</strong> e só funcionam se você ligar.</li>
+      <li>Cargos que o Asky dá sozinho (membro, verificado, não verificado) nunca podem ter permissões de staff.</li>
+    </ul>
+
+    <h2>4. Verificação oficial do Roblox</h2>
+    <p>A verificação usa o <strong>login oficial do Roblox</strong> (OAuth), aprovado pelo próprio Roblox:</p>
+    <ul>
+      <li>Ao clicar em <strong>Entrar com Roblox</strong>, o Discord mostra o aviso <strong>"Saindo do Discord"</strong>.
+      Ele aparece em qualquer link de fora do Discord e é normal.</li>
+      <li>Confira o endereço: ele começa com <code>https://apis.roblox.com</code>, o site do próprio Roblox.</li>
+      <li>Sua <strong>senha é digitada só no Roblox</strong>. O Asky nunca vê nem pede sua senha.</li>
+      <li>O Asky recebe só o seu <strong>nome de usuário e ID do Roblox</strong>, que são dados públicos do perfil.</li>
+      <li>Para desfazer, vá no Roblox em <strong>Configurações → Aplicativos autorizados</strong> e remova o Asky, e use
+      <code>/desvincular</code> no Discord.</li>
+    </ul>
+    <p><strong>Atenção a golpes:</strong> a equipe do Ascend Studio nunca pede sua senha, código de segurança ou cookie,
+    nem por mensagem privada.</p>
+
+    <h2>5. Permissões que o Asky pede</h2>
+    <table>
+      <tr><th>Permissão</th><th>Para quê</th></tr>
+      <tr><td>Ver canais, enviar mensagens, inserir links e anexar arquivos</td><td>Responder comandos, registros, anúncios e painéis</td></tr>
+      <tr><td>Gerenciar canais</td><td>Montar a estrutura (sempre pedindo sua autorização antes)</td></tr>
+      <tr><td>Gerenciar cargos</td><td>Cargo de quem entra, cargos de aviso e cargos da verificação do Roblox</td></tr>
+      <tr><td>Gerenciar apelidos</td><td>Nome do Roblox no apelido, se você ligar</td></tr>
+      <tr><td>Gerenciar mensagens</td><td>Filtro e o comando <code>/limpar</code></td></tr>
+      <tr><td>Expulsar, banir e castigar membros</td><td>Só quando a moderação usa os comandos; nunca sozinho</td></tr>
+      <tr><td>Ver registro de auditoria</td><td>Mostrar nos registros quem fez cada ação</td></tr>
+      <tr><td>Gerenciar webhooks e servidor</td><td>A Segurança (remover apps e webhooks suspeitos), só se você ligar</td></tr>
+      <tr><td>Mencionar @everyone e cargos</td><td>Anúncios e sorteios, só quando a equipe escolher marcar</td></tr>
+    </table>
+    <p>No Discord, <code>/permissoes</code> mostra o que o Asky tem no seu servidor e o que falta.</p>
+
+    <h2>6. Seus dados</h2>
+    <p>O Asky guarda só o necessário para funcionar, separado por servidor, e <strong>não guarda o texto das mensagens</strong>
+    (a não ser que você ligue o texto nos registros). O dono do servidor apaga tudo com <code>/apagar_dados</code>, e
+    tudo é apagado sozinho se o Asky for removido. Detalhes na <a href="privacidade.html">Política de Privacidade</a>.</p>
+
+    <h2>7. Encontrou um problema?</h2>
+    <p>Se você achar uma falha de segurança, fale com a equipe no servidor oficial do Ascend Studio ou abra uma
+    solicitação em <a href="https://github.com/SpencerRrOficial/ascend-bot-site/issues" rel="noopener">github.com/SpencerRrOficial/ascend-bot-site/issues</a>.
+    Não publique detalhes de uma falha em lugar público antes de ela ser corrigida.</p>
+  </main>
+  <footer><div>© 2026 Ascend Studio. O Asky não é afiliado ao Discord.</div></footer>
+</body>
+</html>
