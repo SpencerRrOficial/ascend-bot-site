@@ -20,7 +20,7 @@
   </header>
   <main>
     <h1>Política de Privacidade</h1>
-    <p class="data">Última atualização: 6 de dezembro de 2026</p>
+    <p class="data">Última atualização: 8 de dezembro de 2026</p>
 
     <div class="resumo">
       <p><strong>Resumo:</strong> o Asky guarda só o necessário para funcionar em cada servidor
@@ -81,6 +81,23 @@
         Discord e a data do pedido</td>
         <td>Não mandar mais os avisos importantes da equipe do Ascend Studio para quem é dono de servidor</td>
         <td>Até você voltar a receber (<code>/avisos_do_ascend</code>)</td></tr>
+      <tr><td><strong>Nível e XP no servidor</strong> (só em servidores que criaram o sistema de níveis): seu ID
+        do Discord, o ID do servidor, seu XP, quantas mensagens contaram XP, quantos minutos em call e o dia do
+        último bônus diário. Durante um evento do servidor, também o XP ganho no evento</td>
+        <td>Mostrar seu nível, brasão e posição (<code>/rank</code>, <code>/nivel top</code>), dar os cargos de
+        nível e montar o ranking do servidor</td>
+        <td>Enquanto o bot estiver no servidor (apagado com <code>/apagar_dados</code> ou quando o bot sai).
+        O XP do evento é apagado quando o evento termina</td></tr>
+      <tr><td><strong>Ranking global</strong>: seu ID do Discord, seu nome de usuário do Discord, o XP da
+        temporada atual somado em todos os servidores com o sistema de níveis, e se você escolheu aparecer como
+        Anônimo</td>
+        <td>Montar o ranking global entre os servidores, que reinicia a cada 30 dias</td>
+        <td>O XP é zerado no fim de cada temporada de 30 dias. Use <code>/nivel ranking-global</code> para
+        aparecer como Anônimo, ou peça a exclusão pelo contato (seção 9)</td></tr>
+      <tr><td><strong>Campeões das temporadas</strong>: posição, ID do Discord, nome de usuário (ou "Anônimo") e
+        XP dos 10 melhores de cada temporada global</td>
+        <td>Mostrar o histórico de campeões (<code>/nivel campeoes</code>)</td>
+        <td>Fica guardado como histórico; peça a exclusão pelo contato (seção 9)</td></tr>
     </table>
 
     <h2>3. O que o bot lê, mas não guarda</h2>
@@ -91,7 +108,8 @@
       <li><strong>Memória temporária.</strong> Para mostrar nos logs o que foi apagado ou editado, e para
         o anti-spam, o anti-raid e a proteção contra ataques, o bot mantém por pouco tempo, só na memória,
         mensagens recentes e contagens (por exemplo, quantas mensagens alguém mandou nos últimos segundos).
-        Isso some quando o bot reinicia.</li>
+        Isso some quando o bot reinicia. No sistema de níveis, o bot guarda na memória a sua última mensagem
+        (simplificada) só para não dar XP a mensagens repetidas.</li>
       <li><strong>Eventos do servidor.</strong> Entradas, saídas, mudanças de cargo e apelido, canais de voz,
         banimentos e outras ações são <strong>enviados ao canal de logs escolhido pelo próprio servidor</strong>.
         O bot não guarda uma cópia; o registro fica no Discord, sob controle da administração do servidor.</li>
@@ -130,7 +148,12 @@
         informada (veja a <a href="https://www.roblox.com/info/privacy" rel="noopener">política de
         privacidade do Roblox</a>). Nenhum dado do Discord é enviado ao Roblox.</li>
       <li><strong>Membros dos servidores onde você está</strong>: eles podem ver
-        qual conta do Roblox você vinculou (<code>/perfil_roblox</code>).</li>
+        qual conta do Roblox você vinculou (<code>/perfil_roblox</code>), e seu nível, XP e posição no sistema de
+        níveis do servidor.</li>
+      <li><strong>Membros de outros servidores com o Asky</strong>: se você participa do sistema de níveis, seu
+        nome de usuário e seu XP podem aparecer no ranking global e no anúncio de campeões da temporada, que é
+        postado nos servidores que usam o sistema. Para aparecer como Anônimo, use
+        <code>/nivel ranking-global aparecer:False</code>.</li>
     </ul>
     <p><strong>Avaliações e sugestões.</strong> Quando você usa <code>/avaliar</code> ou <code>/sugerir</code>,
     o que você escreveu (nota, comentário ou sugestão) é enviado a um canal privado da equipe no servidor oficial
