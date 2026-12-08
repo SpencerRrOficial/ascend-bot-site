@@ -86,6 +86,19 @@
         boas-vindas escolhido, IDs dos cargos da staff, ID de quem montou e quando</td>
         <td>Saber o que o Asky criou (para editar, reparar ou desfazer só isso) e mostrar quem montou e autorizou</td>
         <td>Enquanto o bot estiver no servidor (ou até desfazer a estrutura ou usar <code>/apagar_dados</code>)</td></tr>
+      <tr><td><strong>Tickets abertos</strong> (só em servidores que lançaram o sistema de tickets): ID de quem
+        abriu, IDs de quem foi adicionado e de quem atendeu, tipo de ticket, número, horários de abertura, da última
+        mensagem e da primeira resposta da equipe, e as respostas do formulário (se o servidor usar)</td>
+        <td>Fazer o ticket funcionar (assumir, transferir, trancar, encerrar por inatividade) e montar o transcript</td>
+        <td>Até o ticket ser encerrado (apagado na hora). A conversa fica só no transcript que o Asky publica no
+        canal privado da equipe do servidor (e, se o servidor ligar, no seu privado); o Asky não guarda cópia</td></tr>
+      <tr><td><strong>Estatísticas dos tickets</strong>: números de tickets abertos e encerrados, soma das notas
+        e dos tempos de primeira resposta e, para cada atendente, o ID do Discord, quantos atendeu e as notas
+        recebidas</td>
+        <td>Mostrar à equipe do servidor como está o atendimento (<code>/ticket estatisticas</code>). A nota e o
+        comentário de cada avaliação vão só para o canal de avaliações do servidor; o Asky guarda apenas os
+        totais</td>
+        <td>Enquanto o bot estiver no servidor (apagado com <code>/apagar_dados</code> ou quando o bot sai)</td></tr>
       <tr><td><strong>Nível e XP no servidor</strong> (só em servidores que criaram o sistema de níveis): seu ID
         do Discord, o ID do servidor, seu XP, quantas mensagens contaram XP, quantos minutos em call e o dia do
         último bônus diário. Durante um evento do servidor, também o XP ganho no evento</td>
