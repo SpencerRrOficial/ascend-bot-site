@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.discordapp.com data:; connect-src 'self' https://painel.askybotoficial.com.br; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Asky</title>
+  <meta name="description" content="Privacy Policy of Asky, the Discord bot by Ascend Studio: what data it stores, why, for how long and how to delete it.">
+  <meta name="theme-color" content="#09090c">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://askybotoficial.com.br/en/privacidade.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://askybotoficial.com.br/privacidade.html">
+  <link rel="alternate" hreflang="en" href="https://askybotoficial.com.br/en/privacidade.html">
+  <link rel="alternate" hreflang="es" href="https://askybotoficial.com.br/es/privacidade.html">
+  <link rel="alternate" hreflang="x-default" href="https://askybotoficial.com.br/privacidade.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Asky">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Privacy Policy — Asky">
+  <meta property="og:description" content="Privacy Policy of Asky, the Discord bot by Ascend Studio: what data it stores, why, for how long and how to delete it.">
+  <meta property="og:url" content="https://askybotoficial.com.br/en/privacidade.html">
+  <meta property="og:image" content="https://askybotoficial.com.br/asky-compartilhar.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Asky, Discord bot by Ascend Studio">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/asky.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/asky-icone.png">
+  <link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="dentro">
+      <a class="logo" href="./"><img src="/asky.svg" data-asky alt=""><span><b>ASKY</b></span></a>
+      <nav class="menu-site" aria-label="Menu">
+        <a href="./#sistemas">Systems</a>
+        <a href="./#planos">Plans</a>
+        <a href="comandos.html">Commands</a>
+        <a href="novidades.html">Updates</a>
+        <a href="seguranca.html">Security</a>
+      </nav>
+      <details class="idioma">
+        <summary aria-label="Change the site language" title="Language"><span aria-hidden="true">🌐</span> EN</summary>
+        <div class="opcoes-idioma">
+          <a href="/privacidade.html" hreflang="pt-BR" lang="pt-BR" data-idioma="pt">Português</a>
+          <a href="/en/privacidade.html" hreflang="en" lang="en" data-idioma="en" aria-current="true">English</a>
+          <a href="/es/privacidade.html" hreflang="es" lang="es" data-idioma="es">Español</a>
+        </div>
+      </details>
+      <div class="acoes">
+        <a class="botao pequeno" data-painel href="#">Dashboard</a>
+        <a class="botao ouro pequeno" data-adicionar href="#">Add to Discord</a>
+      </div>
+      <button class="abrir-menu" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+  <div class="dentro voltar-inicio"><a href="./">← Back to the Asky home page</a></div>
+  <main class="texto">
+    <h1>Privacy Policy</h1>
+    <p class="data">Last updated: December 10, 2026</p>
+    <p class="data">This is a translation. If there is any difference, the <a href="/privacidade.html" lang="pt-BR">Portuguese version</a> is the official one.</p>
+
+    <div class="resumo">
+      <p><strong>Summary:</strong> Asky stores only what it needs to work in each server (settings, moderation
+      warnings, giveaways). <strong>It does not store message text.</strong> A server's data is deleted when the bot
+      is removed from it, or when the server owner uses <code>/apagar_dados</code>. If you link your Roblox account
+      with <code>/verificar</code>, the bot stores which Roblox account is yours until you use
+      <code>/desvincular</code>. The Ascend Studio team <strong>does not use Asky to read, delete or change anything</strong>
+      in customers' servers (see the security guarantee in the <a href="termos.html">Terms of Use</a>, section 3).</p>
+    </div>
+
+    <h2>1. Who we are</h2>
+    <p>Asky ("bot") is a Discord bot developed and maintained by <strong>Ascend Studio</strong> ("we"). This policy
+    explains what data the bot handles when it is in a Discord server, what for, for how long and how you can ask for
+    it to be deleted.</p>
+
+    <h2>2. Data the bot stores</h2>
+    <p>Data is kept separate per server: one server's information is never used in another.</p>
+    <table>
+      <tr><th>Data</th><th>What for</th><th>For how long</th></tr>
+      <tr><td><strong>Server settings</strong>: server ID; IDs of the chosen channels (logs, welcome, announcements,
+        rules and others); ID of the role given to new members; IDs of notification roles ("pings"); features turned on
+        or off; language chosen for Asky (Portuguese, English or Spanish); last bot version announced; and, on the PRO
+        plan, the auto-replies, automatic messages, counters and welcome texts that the administration writes in the
+        dashboard</td>
+        <td>Making the bot work the way the server chose</td>
+        <td>While the bot is in the server</td></tr>
+      <tr><td><strong>Server statistics</strong>: only daily numbers (how many people joined, how many left and how many
+        messages were sent). No name, ID or message text goes into this count</td>
+        <td>Showing the server's growth and activity in the website dashboard (PRO plan)</td>
+        <td>90 days (older days are deleted automatically)</td></tr>
+      <tr><td><strong>Chat with the creator</strong> (only for people who use "Talk to the creator" in the dashboard):
+        your Discord ID, name and profile picture, the messages exchanged and when they were sent</td>
+        <td>Replying to you, notifying the creator when a message arrives and notifying you (in the chat and, if
+        possible, in your Discord DMs) when there is a reply or when it is better to open a ticket in the official
+        server</td>
+        <td>90 days after the last message in the conversation (deleted automatically). Ask for deletion earlier
+        through the contact (section 9)</td></tr>
+      <tr><td><strong>Moderation warnings</strong>: ID of the warned member, reason written by the moderator, ID of the
+        moderator and date</td>
+        <td>The server's moderation history (<code>/avisar</code>, <code>/avisos</code>)</td>
+        <td>Until a moderator deletes it (<code>/limpar_avisos</code>), the owner deletes the data or the bot leaves the
+        server</td></tr>
+      <tr><td><strong>Giveaways</strong>: title, description, ID of the host, IDs of participants and winners, channel
+        and times</td>
+        <td>Counting entries, drawing and announcing the winners</td>
+        <td>Up to 30 days after the giveaway ends</td></tr>
+      <tr><td><strong>Security trusted people</strong>: IDs of members allowed by the server owner</td>
+        <td>Letting these people add bots and apps when security is turned on</td>
+        <td>Until the owner removes them, deletes the data or the bot leaves the server</td></tr>
+      <tr><td><strong>Roblox binds</strong>: IDs and names of Roblox groups, ranks, badges and gamepasses chosen by the
+        administration, and the IDs of the roles linked to them; nickname template; ID of who created and who last
+        edited each bind, and when</td>
+        <td>Giving the right roles to people who verify their Roblox account and showing the administration who created
+        each bind (<code>/ver binds</code>)</td>
+        <td>While the bot is in the server (or until the administration removes them)</td></tr>
+      <tr><td><strong>Roblox link</strong> (only for people who use <code>/verificar</code>): your Discord ID, the ID and
+        username of your Roblox account and the date of the link</td>
+        <td>Giving you the Roblox-linked roles. The link is yours and works in every server that uses the bot, so you
+        don't have to verify again in each one. If you verify with the <strong>Log in with Roblox</strong> button,
+        Roblox tells the bot only your ID, username and display name (<code>openid</code> and <code>profile</code>
+        scopes); the access given by Roblox is used only once and revoked right away, and no token is stored</td>
+        <td>Until you use <code>/desvincular</code> (deleted immediately)</td></tr>
+      <tr><td><strong>Server plan</strong>: server ID, PRO plan end date, ID of the team member who activated it and
+        when</td>
+        <td>Knowing whether the server has PRO and until when</td>
+        <td>While PRO is active (deleted when it expires). It is kept even with <code>/apagar_dados</code> or if the bot
+        leaves the server, so the plan is not lost; ask for deletion through the contact (section 9)</td></tr>
+      <tr><td><strong>Binds draft</strong>: Roblox binds disabled when PRO ends</td>
+        <td>Re-enabling the binds when PRO is renewed</td>
+        <td>Until PRO is renewed, the owner deletes the data or the bot leaves the server</td></tr>
+      <tr><td><strong>Choice about team notices</strong> (only for people who ask not to receive them): your Discord
+        ID and the date of the request</td>
+        <td>No longer sending important Ascend Studio team notices to server owners who opted out</td>
+        <td>Until you choose to receive them again (<code>/avisos_do_ascend</code>)</td></tr>
+      <tr><td><strong>Server structure</strong> (only if the administration uses <code>/estrutura asky</code>): IDs of
+        the channels, categories and roles that Asky uses or created, which new items were authorized, chosen welcome
+        type, IDs of staff roles, ID of who built it and when</td>
+        <td>Knowing what Asky created (to edit, repair or undo only that) and showing who built and authorized it</td>
+        <td>While the bot is in the server (or until the structure is undone or <code>/apagar_dados</code> is used)</td></tr>
+      <tr><td><strong>Open tickets</strong> (only in servers that launched the ticket system): ID of who opened it, IDs
+        of who was added and who handled it, ticket type, number, times of opening, of the last message and of the
+        team's first reply, and the form answers (if the server uses one)</td>
+        <td>Making the ticket work (claim, transfer, lock, close for inactivity) and building the transcript</td>
+        <td>Until the ticket is closed (deleted immediately). The conversation goes into the transcript that Asky posts
+        in the server team's private channel (and, if the server turns it on, in your DMs)</td></tr>
+      <tr><td><strong>Ticket history page</strong>: the closed ticket's conversation (display names, profile pictures,
+        messages, images sent and attachment links), stored in a compressed file</td>
+        <td>Letting the team open the full conversation in the browser, from the transcript button. The page only opens
+        with the transcript's secret link, does not appear in search engines and is not listed anywhere</td>
+        <td>30 days (180 days on servers with the PRO plan), then it is deleted automatically. It is also deleted
+        immediately if Asky leaves the server or the owner uses <code>/apagar_dados</code></td></tr>
+      <tr><td><strong>Ticket statistics</strong>: numbers of opened and closed tickets, sum of ratings and first-reply
+        times and, for each staff member, the Discord ID, how many tickets they handled and the ratings received</td>
+        <td>Showing the server team how support is going (<code>/ticket estatisticas</code>). The rating and comment of
+        each review go only to the server's reviews channel; Asky keeps only the totals</td>
+        <td>While the bot is in the server (deleted with <code>/apagar_dados</code> or when the bot leaves)</td></tr>
+      <tr><td><strong>Level and XP in the server</strong> (only in servers that created the level system): your Discord
+        ID, the server ID, your XP, how many messages counted for XP, how many minutes in voice and the day of the last
+        daily bonus. During a server event, also the XP earned in the event</td>
+        <td>Showing your level, badge and position (<code>/rank</code>, <code>/nivel top</code>), giving level roles and
+        building the server leaderboard</td>
+        <td>While the bot is in the server (deleted with <code>/apagar_dados</code> or when the bot leaves). Event XP is
+        deleted when the event ends</td></tr>
+      <tr><td><strong>Global leaderboard</strong>: your Discord ID, your Discord username, the current season's XP added
+        up across all servers with the level system, and whether you chose to appear as Anonymous</td>
+        <td>Building the global leaderboard across servers, which resets every 30 days</td>
+        <td>XP is reset at the end of each 30-day season. Use <code>/nivel ranking-global</code> to appear as Anonymous,
+        or ask for deletion through the contact (section 9)</td></tr>
+      <tr><td><strong>Season champions</strong>: position, Discord ID, username (or "Anonymous") and XP of the top 10 of
+        each global season</td>
+        <td>Showing the champions history (<code>/nivel campeoes</code>)</td>
+        <td>Kept as history; ask for deletion through the contact (section 9)</td></tr>
+      <tr><td><strong>Invites</strong> (only in servers with the invite system turned on): for each person who joins,
+        your Discord ID, the ID of who invited you, the invite code used, the join date, whether you left the server
+        and whether the account was too new to count (Asky compares the account creation date without storing it).
+        Also the code of the personal link created by <code>/convites meu-link</code> and the invite bonuses given by
+        the staff (member ID and amount)</td>
+        <td>Showing who invited each person and building the server's invite leaderboard (<code>/convites ver</code>,
+        <code>/convites ranking</code>)</td>
+        <td>While the bot is in the server (deleted with <code>/apagar_dados</code>, when the staff resets the
+        leaderboard or when the bot leaves). The system can be turned off in <code>/estrutura sistemas</code></td></tr>
+      <tr><td><strong>Asky dashboard login</strong> (only for people who log in to the dashboard in the browser): your
+        Discord ID, name, profile picture and the list of your servers (ID, name, icon, whether you are the owner and
+        your permissions in them), provided by Discord at login (<code>identify</code> and <code>guilds</code> scopes)</td>
+        <td>Keeping you logged in to the dashboard, showing the servers you can manage and checking your permission
+        before each change. The access given by Discord is used only once at login and discarded: no Discord token is
+        stored. Changes made from the dashboard are logged in the server's own log channel, with who made them</td>
+        <td>Until you click <strong>Log out</strong> or go <strong>24 hours without using the dashboard</strong> (and at
+        most 30 days). The bot keeps only a scrambled code of your login, which cannot be used to get into the
+        dashboard. The browser keeps a dashboard session cookie, which cannot be used to track you</td></tr>
+    </table>
+
+    <h2>3. What the bot reads but does not store</h2>
+    <ul>
+      <li><strong>Messages.</strong> The bot reads messages in the channels it can see in order to: reply when it is
+        mentioned; apply the profanity filter and the spam and invite protections, if the server turns these features
+        on. <strong>Message text is not saved in our database.</strong></li>
+      <li><strong>Temporary memory.</strong> To show in the logs what was deleted or edited, and for anti-spam,
+        anti-raid and attack protection, the bot keeps recent messages and counts for a short time, only in memory (for
+        example, how many messages someone sent in the last few seconds). This disappears when the bot restarts. The
+        <strong>anti-raid lock</strong> also counts, only in memory and for a few minutes, how many bans, kicks and
+        deleted items each moderator and each server made through Asky, to block mass actions. In the level system, the
+        bot keeps your last message (simplified) in memory only to avoid giving XP for repeated messages.</li>
+      <li><strong>Server events.</strong> Joins, leaves, role and nickname changes, voice channels, bans and other
+        actions are <strong>sent to the log channel chosen by the server itself</strong>. The bot does not keep a copy;
+        the record stays on Discord, under the control of the server administration.</li>
+      <li><strong><code>/publicar</code> images.</strong> They are sent together with the message published on Discord
+        and are not stored by the bot.</li>
+      <li><strong>Public Roblox data.</strong> To verify and update roles, the bot checks Roblox's public APIs for the
+        profile description (only to find the verification code), the display name, the avatar picture, groups and
+        ranks and whether the account has certain badges or gamepasses. These answers stay in memory for at most one
+        minute. <strong>The bot never asks for your password or for access to your Roblox account.</strong> If the
+        server turns on Roblox welcome messages, when you join, verify or leave, the bot shows in that server's welcome
+        channel your Roblox username and display name, avatar picture, account creation date and your rank in the
+        groups linked to the binds; these messages stay on Discord, under the control of the server administration.</li>
+      <li><strong>Who added the bot.</strong> When the bot joins a server, it checks the audit log once to find out who
+        added it and send that person a private message with instructions and plans. This is not stored.</li>
+      <li><strong>Bot permissions.</strong> From time to time the bot checks which permissions it has in each server.
+        If any are missing, it sends a private message to the server owner explaining what is missing. The bot stores
+        only the list of permissions already reported, so it does not repeat the same notice.</li>
+      <li><strong>Server invites.</strong> With the invite system turned on, the bot reads the server's invite list
+        (code, who created it and how many times it was used) to find out which invite each person used to join. This
+        list stays only in memory and disappears when the bot restarts.</li>
+      <li><strong>Asky website.</strong> The website (GitHub Pages) does not use cookies or tracking tools. It only
+        fetches public numbers from the bot, such as how many servers use Asky, and the list of updates. To count
+        visits, the home page stores in your browser only the date of your last visit (so you are not counted twice on
+        the same day). If you turn on the background music, the browser also stores only whether it is on or off and
+        the chosen volume; the music is created in the browser itself and fetches nothing from outside the site. The
+        site also remembers the language you chose. The bot stores only the total number of visits; your internet
+        address stays only in memory, scrambled and for at most 6 hours, and is never saved.</li>
+      <li><strong>Abuse protection.</strong> To stop people who try to take down or force the dashboard and the bot's
+        pages with too many requests, the bot counts how many requests each internet address makes per minute. This
+        count stays only in memory, disappears after 1 minute without requests and is never saved.</li>
+    </ul>
+
+    <h2>4. Message text in the logs (off by default)</h2>
+    <p>On new servers, the logs do <strong>not</strong> show the text of deleted or edited messages. The server
+    administration can turn this on in the <code>/estrutura asky</code> panel (Text in logs button). When it is on,
+    the text is sent only to the server's own log channel, and it is up to the administration to tell members that
+    this happens.</p>
+
+    <h2>5. Who the data is shared with</h2>
+    <p>We do not sell or rent data. Data only goes through:</p>
+    <ul>
+      <li><strong>Discord</strong>, the platform where the bot runs (see
+        <a href="https://discord.com/privacy" rel="noopener">Discord's privacy policy</a>);</li>
+      <li><strong>Railway</strong>, the hosting service where the bot and the database run. The hosting servers may be
+        outside Brazil.</li>
+      <li><strong>Roblox</strong>, only when you use verification: the bot asks Roblox about the account provided (see
+        <a href="https://www.roblox.com/info/privacy" rel="noopener">Roblox's privacy policy</a>). No Discord data is
+        sent to Roblox.</li>
+      <li><strong>Members of the servers you are in</strong>: they can see which Roblox account you linked
+        (<code>/perfil_roblox</code>), and your level, XP and position in the server's level system.</li>
+      <li><strong>Members of other servers with Asky</strong>: if you take part in the level system, your username and
+        XP may appear in the global leaderboard and in the season champions announcement, which is posted in the servers
+        that use the system. To appear as Anonymous, use <code>/nivel ranking-global aparecer:False</code>.</li>
+    </ul>
+    <p><strong>Reviews and suggestions.</strong> When you use <code>/avaliar</code> or <code>/sugerir</code>, what you
+    wrote (rating, comment or suggestion) is sent to a private team channel in the official Ascend Studio server,
+    together with your Discord name and ID, and the name, ID, member count and plan of the server where you used the
+    command. This helps us improve the bot and, if needed, reply to you by private message. These messages are not
+    kept in our database; they stay on Discord, and you can ask for them to be deleted through the contact
+    (section 9).</p>
+    <p>We may provide data if required by law or by order of a competent authority.</p>
+    <p>In the official Ascend Studio server, that server's settings have a backup in a private channel of the official
+    server itself. Data from other servers never goes into this backup.</p>
+
+    <h2>6. How to delete the data</h2>
+    <ul>
+      <li><strong>Server owner:</strong> use <code>/apagar_dados</code> to instantly delete everything the bot stores
+        about the server.</li>
+      <li><strong>Removing the bot:</strong> when the bot is removed from a server, that server's data is deleted
+        automatically.</li>
+      <li><strong>Roblox link:</strong> use <code>/desvincular</code> at any time. The link is deleted immediately, in
+        every server.</li>
+      <li><strong>Members:</strong> ask the server's moderators to delete your warnings (<code>/limpar_avisos</code>)
+        or contact us (section 9) to request access to, correction or deletion of your data. Provide the server ID and
+        your Discord ID.</li>
+    </ul>
+
+    <h2>7. Your rights</h2>
+    <p>You can ask for confirmation that we handle your data, access, correction, deletion and information about
+    sharing, under Brazil's General Data Protection Law (Law No. 13,709/2018, LGPD). We reply through the contact
+    channel in section 9.</p>
+
+    <h2>8. Minimum age</h2>
+    <p>The bot is made for Discord users, who must meet the minimum age required by Discord's Terms in their country
+    (13 in Brazil).</p>
+
+    <h2>9. Contact</h2>
+    <p>For privacy questions and requests, open a request at
+    <a href="https://github.com/SpencerRrOficial/ascend-bot-site/issues" rel="noopener">github.com/SpencerRrOficial/ascend-bot-site/issues</a>
+    or talk to the team in the official Ascend Studio server on Discord. Do not post sensitive personal data in public
+    requests.</p>
+
+    <h2>10. Changes to this policy</h2>
+    <p>If we change this policy, we will update this page and the date at the top. Important changes will also be
+    announced in the bot's updates channel.</p>
+  </main>
+  <footer class="rodape">
+    <div class="dentro">
+      <div>
+        <a class="logo" href="./"><img src="/asky.svg" data-asky alt=""><span><b>ASKY</b></span></a>
+        <p>A complete and safe Discord bot, made by Ascend Studio.</p>
+        <a class="criador-mini" data-contato href="#"><img src="/asky.svg" data-criador-avatar alt="">
+          <span>Created by <b data-criador-nome>—</b></span></a>
+      </div>
+      <div>
+        <h4>Asky</h4>
+        <a data-adicionar href="#">Add to Discord</a>
+        <a data-painel href="#">Dashboard</a>
+        <a href="./#planos">Plans</a>
+        <a href="novidades.html">Updates</a>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <a href="comandos.html">Commands</a>
+        <a href="./#perguntas">FAQ</a>
+        <a data-oficial href="#">Official server</a>
+        <a data-contato href="#">Talk to the creator</a>
+      </div>
+      <div>
+        <h4>Trust</h4>
+        <a href="seguranca.html">Security</a>
+        <a href="privacidade.html">Privacy</a>
+        <a href="termos.html">Terms of Use</a>
+      </div>
+    </div>
+    <div class="final">© 2026 Ascend Studio · Asky is not affiliated with Discord.</div>
+  </footer>
+  <script src="/site.js" defer></script>
+</body>
+</html>

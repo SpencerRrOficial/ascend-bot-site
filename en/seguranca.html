@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.discordapp.com data:; connect-src 'self' https://painel.askybotoficial.com.br; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security — Asky</title>
+  <meta name="description" content="How Asky protects your server: what it never does, the anti-raid lock, the permissions it uses and the official Roblox verification.">
+  <meta name="theme-color" content="#09090c">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://askybotoficial.com.br/en/seguranca.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://askybotoficial.com.br/seguranca.html">
+  <link rel="alternate" hreflang="en" href="https://askybotoficial.com.br/en/seguranca.html">
+  <link rel="alternate" hreflang="es" href="https://askybotoficial.com.br/es/seguranca.html">
+  <link rel="alternate" hreflang="x-default" href="https://askybotoficial.com.br/seguranca.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Asky">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Security — Asky">
+  <meta property="og:description" content="How Asky protects your server: what it never does, the anti-raid lock, the permissions it uses and the official Roblox verification.">
+  <meta property="og:url" content="https://askybotoficial.com.br/en/seguranca.html">
+  <meta property="og:image" content="https://askybotoficial.com.br/asky-compartilhar.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Asky, Discord bot by Ascend Studio">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/asky.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/asky-icone.png">
+  <link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="dentro">
+      <a class="logo" href="./"><img src="/asky.svg" data-asky alt=""><span><b>ASKY</b></span></a>
+      <nav class="menu-site" aria-label="Menu">
+        <a href="./#sistemas">Systems</a>
+        <a href="./#planos">Plans</a>
+        <a href="comandos.html">Commands</a>
+        <a href="novidades.html">Updates</a>
+        <a href="seguranca.html" aria-current="page">Security</a>
+      </nav>
+      <details class="idioma">
+        <summary aria-label="Change the site language" title="Language"><span aria-hidden="true">🌐</span> EN</summary>
+        <div class="opcoes-idioma">
+          <a href="/seguranca.html" hreflang="pt-BR" lang="pt-BR" data-idioma="pt">Português</a>
+          <a href="/en/seguranca.html" hreflang="en" lang="en" data-idioma="en" aria-current="true">English</a>
+          <a href="/es/seguranca.html" hreflang="es" lang="es" data-idioma="es">Español</a>
+        </div>
+      </details>
+      <div class="acoes">
+        <a class="botao pequeno" data-painel href="#">Dashboard</a>
+        <a class="botao ouro pequeno" data-adicionar href="#">Add to Discord</a>
+      </div>
+      <button class="abrir-menu" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+  <div class="dentro voltar-inicio"><a href="./">← Back to the Asky home page</a></div>
+  <main class="texto">
+    <h1>Security</h1>
+    <p class="data">Last updated: December 10, 2026</p>
+    <p class="data">This is a translation. If there is any difference, the <a href="/seguranca.html" lang="pt-BR">Portuguese version</a> is the official one.</p>
+
+    <div class="resumo">
+      <p><strong>Summary:</strong> Asky is a product of <strong>Ascend Studio</strong>. Even with the
+      <strong>Administrator</strong> permission, it <strong>does not raid</strong>, does not delete what it did not
+      create and does not act on its own in your server. The rules below are in the bot's code and in our
+      <a href="termos.html">Terms of Use</a>. You choose which systems to use, and automatic protections come
+      <strong>turned off</strong>.</p>
+    </div>
+
+    <h2>1. What Asky never does</h2>
+    <div class="cartoes">
+      <div class="cartao"><strong>🚫 Never raids</strong><span>Neither Asky nor the Ascend Studio team is authorized to
+      delete channels, mass-ban or change your server's settings on their own.</span></div>
+      <div class="cartao"><strong>🧱 Only touches what it created</strong><span>Asky never deletes channels or roles it
+      did not create. When building the structure, it asks for your permission before creating each item, and "undo"
+      deletes only what it created itself.</span></div>
+      <div class="cartao"><strong>👤 Only acts when asked</strong><span>Bans, kicks and timeouts only happen through
+      commands from people who have the Discord permission for it. Asky does not decide to punish anyone on its own,
+      unless you turn on the Filter or Security.</span></div>
+      <div class="cartao"><strong>🏢 No remote control by the team</strong><span>Ascend Studio team commands only work in
+      the official server and are used for announcements and plans. None of them bans, kicks, deletes or changes
+      permissions in your server.</span></div>
+    </div>
+
+    <h2>2. Its own anti-raid lock</h2>
+    <p>Every action that deletes or punishes goes through fixed limits in Asky's code. They protect the server even if
+    a staff member's account is hacked:</p>
+    <table>
+      <tr><th>Action</th><th>Limit per person</th><th>Limit per server</th></tr>
+      <tr><td>Ban</td><td>10 every 10 minutes</td><td>30 every 10 minutes</td></tr>
+      <tr><td>Kick</td><td>15 every 10 minutes</td><td>40 every 10 minutes</td></tr>
+      <tr><td>Delete channels or roles (only those created by Asky)</td><td>—</td><td>60 per hour</td></tr>
+    </table>
+    <p>If a server limit is reached, Asky pauses destructive actions there for 10 minutes. There is also a global lock:
+    if the total number of actions across all servers looks abnormal, Asky pauses those actions in all of them for 30
+    minutes. Every block is logged in the log channel.</p>
+
+    <h2>3. You choose what Asky does</h2>
+    <ul>
+      <li>In <code>/estrutura sistemas</code> you turn each system on and off: welcome, Roblox verification, logs,
+      moderation, tickets, levels, invites, giveaways, announcements, notification roles, suggestions, filter and
+      security.</li>
+      <li>Turning a system off does not delete anything. Channels, roles and settings are kept.</li>
+      <li>The <strong>Filter</strong> and <strong>Security</strong> act on their own (they delete messages and remove
+      suspicious bots), so they come <strong>turned off</strong> and only work if you turn them on.</li>
+      <li>Roles that Asky gives on its own (member, verified, unverified) can never have staff permissions.</li>
+    </ul>
+
+    <h2>4. Asky dashboard in the browser</h2>
+    <ul>
+      <li>You log in with your <strong>Discord account</strong>, on Discord's official page. Asky receives only your
+      name, your picture and the list of your servers. Discord's access is used once and discarded, never stored.</li>
+      <li>You stay logged in until you click <strong>Log out</strong> or go <strong>24 hours without using the
+      dashboard</strong>. Asky keeps only a scrambled code of the login, which cannot be used to get into anyone's
+      dashboard.</li>
+      <li>Only servers where you have <strong>Manage Server</strong> are shown, and Asky checks that permission again
+      on every change.</li>
+      <li>The dashboard does not ban, kick, delete anything or touch roles: it only turns systems on and off and
+      changes settings.</li>
+      <li>Every change made from the dashboard is logged in the server's log channel, with who made it.</li>
+    </ul>
+
+    <h2>5. Official Roblox verification</h2>
+    <p>Verification uses the <strong>official Roblox login</strong> (OAuth), approved by Roblox itself:</p>
+    <ul>
+      <li>When you click <strong>Log in with Roblox</strong>, Discord shows the <strong>"Leaving Discord"</strong>
+      warning. It appears for any link outside Discord and is normal.</li>
+      <li>Check the address: it starts with <code>https://apis.roblox.com</code>, Roblox's own website.</li>
+      <li>Your <strong>password is typed only on Roblox</strong>. Asky never sees or asks for your password.</li>
+      <li>Asky receives only your <strong>Roblox username and ID</strong>, which are public profile data.</li>
+      <li>To undo it, go to Roblox under <strong>Settings → Authorized Apps</strong> and remove Asky, and use
+      <code>/desvincular</code> on Discord.</li>
+    </ul>
+    <p><strong>Watch out for scams:</strong> the Ascend Studio team never asks for your password, security code or
+    cookie, not even by private message.</p>
+
+    <h2>6. Permissions Asky asks for</h2>
+    <table>
+      <tr><th>Permission</th><th>What for</th></tr>
+      <tr><td>View channels, send messages, embed links and attach files</td><td>Replying to commands, logs, announcements and panels</td></tr>
+      <tr><td>Manage channels</td><td>Building the structure (always asking for your permission first)</td></tr>
+      <tr><td>Manage roles</td><td>Join role, notification roles and Roblox verification roles</td></tr>
+      <tr><td>Manage nicknames</td><td>Roblox name in the nickname, if you turn it on</td></tr>
+      <tr><td>Manage messages</td><td>Filter and the <code>/limpar</code> command</td></tr>
+      <tr><td>Kick, ban and time out members</td><td>Only when the moderators use the commands; never on its own</td></tr>
+      <tr><td>View audit log</td><td>Showing in the logs who did each action</td></tr>
+      <tr><td>Manage webhooks and server</td><td>Security (removing suspicious apps and webhooks), only if you turn it on</td></tr>
+      <tr><td>Mention @everyone and roles</td><td>Announcements and giveaways, only when the team chooses to ping</td></tr>
+    </table>
+    <p>On Discord, <code>/permissoes</code> shows what Asky has in your server and what is missing.</p>
+
+    <h2>7. Your data</h2>
+    <p>Asky stores only what it needs to work, separated by server, and <strong>does not store message text</strong>
+    (unless you turn on text in the logs). The server owner deletes everything with <code>/apagar_dados</code>, and
+    everything is deleted automatically if Asky is removed. Details in the <a href="privacidade.html">Privacy Policy</a>.</p>
+
+    <h2>8. Found a problem?</h2>
+    <p>If you find a security flaw, talk to the team in the official Ascend Studio server or open a request at
+    <a href="https://github.com/SpencerRrOficial/ascend-bot-site/issues" rel="noopener">github.com/SpencerRrOficial/ascend-bot-site/issues</a>.
+    Do not publish details of a flaw publicly before it is fixed.</p>
+  </main>
+  <footer class="rodape">
+    <div class="dentro">
+      <div>
+        <a class="logo" href="./"><img src="/asky.svg" data-asky alt=""><span><b>ASKY</b></span></a>
+        <p>A complete and safe Discord bot, made by Ascend Studio.</p>
+        <a class="criador-mini" data-contato href="#"><img src="/asky.svg" data-criador-avatar alt="">
+          <span>Created by <b data-criador-nome>—</b></span></a>
+      </div>
+      <div>
+        <h4>Asky</h4>
+        <a data-adicionar href="#">Add to Discord</a>
+        <a data-painel href="#">Dashboard</a>
+        <a href="./#planos">Plans</a>
+        <a href="novidades.html">Updates</a>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <a href="comandos.html">Commands</a>
+        <a href="./#perguntas">FAQ</a>
+        <a data-oficial href="#">Official server</a>
+        <a data-contato href="#">Talk to the creator</a>
+      </div>
+      <div>
+        <h4>Trust</h4>
+        <a href="seguranca.html">Security</a>
+        <a href="privacidade.html">Privacy</a>
+        <a href="termos.html">Terms of Use</a>
+      </div>
+    </div>
+    <div class="final">© 2026 Ascend Studio · Asky is not affiliated with Discord.</div>
+  </footer>
+  <script src="/site.js" defer></script>
+</body>
+</html>

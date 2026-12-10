@@ -338,3 +338,27 @@ main.texto .versao h2 { margin: 4px 0 10px; color: var(--texto); font-size: 1.15
   .volume-musica { width: 90px; }
 }
 @media print { .musica { display: none; } }
+
+/* ---------- seletor de idioma (🌐 no cabeçalho) ---------- */
+.idioma { position: relative; margin-right: 10px; }
+.idioma summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 999px; border: 1px solid var(--borda);
+  color: var(--suave); font-size: 0.86rem; font-weight: 600; user-select: none;
+}
+.idioma summary::-webkit-details-marker { display: none; }
+.idioma summary:hover, .idioma[open] summary { color: var(--ouro); border-color: var(--ouro-escuro); }
+.idioma summary:focus-visible { outline: 2px solid var(--ouro); outline-offset: 3px; }
+.opcoes-idioma {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 150px;
+  display: flex; flex-direction: column; padding: 6px; border-radius: 12px;
+  background: var(--cartao); border: 1px solid var(--borda); box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+}
+.opcoes-idioma a { padding: 8px 12px; border-radius: 8px; color: var(--texto); font-size: 0.92rem; }
+.opcoes-idioma a:hover { background: var(--cartao2); color: var(--ouro); }
+.opcoes-idioma a[aria-current="true"] { color: var(--ouro); font-weight: 700; }
+.opcoes-idioma a[aria-current="true"]::after { content: " ✓"; }
+@media (max-width: 780px) {
+  .idioma { margin-left: auto; margin-right: 8px; }
+  .abrir-menu { margin-left: 0; }
+}

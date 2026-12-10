@@ -1,7 +1,46 @@
 // Site do Asky: números ao vivo, foto do Asky, links do bot e novidades (vindos do próprio bot).
 "use strict";
+
+// Idioma da página (pt, en ou es) e os textos que o JavaScript escreve na tela.
+const LINGUA_SITE = ((document.documentElement.lang || "pt").slice(0, 2).toLowerCase());
+const TEXTOS_SITE = {
+  pt: { local: "pt-BR", mil: " mil", nenhuma: "Nenhuma novidade ainda.",
+        erro: "Não foi possível carregar as novidades agora. Tente de novo em instantes.",
+        ligar: "Ligar a música de fundo", desligar: "Desligar a música de fundo",
+        esperando: "A música volta quando você clicar na página", volume: "Volume da música de fundo" },
+  en: { local: "en-US", mil: "k", nenhuma: "No updates yet.",
+        erro: "Couldn't load the updates right now. Please try again in a moment.",
+        ligar: "Turn on background music", desligar: "Turn off background music",
+        esperando: "The music comes back when you click on the page", volume: "Background music volume" },
+  es: { local: "es-ES", mil: " mil", nenhuma: "Todavía no hay novedades.",
+        erro: "No se pudieron cargar las novedades ahora. Inténtalo de nuevo en unos instantes.",
+        ligar: "Activar la música de fondo", desligar: "Desactivar la música de fondo",
+        esperando: "La música vuelve cuando hagas clic en la página", volume: "Volumen de la música de fondo" },
+};
+const TX = TEXTOS_SITE[LINGUA_SITE] || TEXTOS_SITE.pt;
+
 (function () {
   const BOT = "https://painel.askybotoficial.com.br";
+
+  // idioma: o site lembra a escolha feita no botão 🌐 e abre direto nela na próxima visita
+  const CHAVE_IDIOMA = "asky_idioma";
+  document.querySelectorAll("[data-idioma]").forEach((a) => {
+    a.addEventListener("click", () => { try { localStorage.setItem(CHAVE_IDIOMA, a.dataset.idioma); } catch (e) { /* ok */ } });
+  });
+  let preferido = null;
+  try { preferido = localStorage.getItem(CHAVE_IDIOMA); } catch (e) { /* sem memória */ }
+  let vemDoSite = false;
+  try { vemDoSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { /* ok */ }
+  if (preferido && preferido !== LINGUA_SITE && !vemDoSite) {
+    const destino = document.querySelector('[data-idioma="' + preferido + '"]');
+    if (destino) { location.replace(destino.getAttribute("href") + location.hash); return; }
+  }
+  // fecha o menu de idiomas ao clicar fora dele
+  const menuIdioma = document.querySelector("details.idioma");
+  if (menuIdioma) {
+    document.addEventListener("click", (ev) => { if (!menuIdioma.contains(ev.target)) menuIdioma.removeAttribute("open"); });
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") menuIdioma.removeAttribute("open"); });
+  }
 
   // menu do celular
   const cab = document.querySelector(".cabecalho");
@@ -31,7 +70,7 @@
 
   function formatar(n) {
     if (typeof n !== "number") return "—";
-    return n >= 1000 ? (n / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil" : n.toLocaleString("pt-BR");
+    return n >= 1000 ? (n / 1000).toLocaleString(TX.local, { maximumFractionDigits: 1 }) + TX.mil : n.toLocaleString(TX.local);
   }
   function definir(chave, valor) {
     document.querySelectorAll("[data-" + chave + "]").forEach((e) => (e.textContent = valor));
@@ -70,7 +109,7 @@
         const quando = document.createElement("span");
         quando.className = "quando";
         const data = new Date(n.data + "T12:00:00");
-        quando.textContent = isNaN(data) ? n.data : data.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+        quando.textContent = isNaN(data) ? n.data : data.toLocaleDateString(TX.local, { day: "2-digit", month: "long", year: "numeric" });
         topo.append(numero, quando);
         const titulo = document.createElement("h2");
         titulo.textContent = n.titulo;
@@ -83,9 +122,9 @@
         caixa.append(topo, titulo, ul);
         lista.append(caixa);
       }
-      if (!itens.length) lista.textContent = "Nenhuma novidade ainda.";
+      if (!itens.length) lista.textContent = TX.nenhuma;
     }).catch(() => {
-      lista.textContent = "Não foi possível carregar as novidades agora. Tente de novo em instantes.";
+      lista.textContent = TX.erro;
     });
   }
 })();
@@ -293,7 +332,7 @@
   regua.step = "1";
   regua.value = String(nivel);
   regua.className = "volume-musica";
-  regua.setAttribute("aria-label", "Volume da música de fundo");
+  regua.setAttribute("aria-label", TX.volume);
   regua.title = "Volume";
   faixa.append(regua);
   const caixa = document.createElement("div");
@@ -315,10 +354,8 @@
     botao.classList.toggle("tocando", agora);
     botao.classList.toggle("esperando", ligada && !agora);
     botao.setAttribute("aria-pressed", ligada ? "true" : "false");
-    botao.setAttribute("aria-label", ligada ? "Desligar a música de fundo" : "Ligar a música de fundo");
-    botao.title = !ligada ? "Ligar a música de fundo"
-      : agora ? "Desligar a música de fundo"
-      : "A música volta quando você clicar na página";
+    botao.setAttribute("aria-label", ligada ? TX.desligar : TX.ligar);
+    botao.title = !ligada ? TX.ligar : agora ? TX.desligar : TX.esperando;
   }
 
   function tocar() {
