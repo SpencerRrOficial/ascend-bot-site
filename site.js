@@ -1,7 +1,7 @@
 // Site do Asky: números ao vivo, foto do Asky, links do bot e novidades (vindos do próprio bot).
 "use strict";
 (function () {
-  const BOT = "https://worker-production-eaa278dc.up.railway.app";
+  const BOT = "https://painel.askybotoficial.com.br";
 
   // menu do celular
   const cab = document.querySelector(".cabecalho");
