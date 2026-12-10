@@ -97,7 +97,8 @@
   if (!Contexto) return;
 
   const CHAVE = "asky_musica";
-  const VOLUME = 0.35;
+  const CHAVE_VOLUME = "asky_musica_volume";
+  const VOLUME_PADRAO = 60; // de 0 a 100
   const DURACAO = 8; // segundos por acorde
   // acordes (notas MIDI) e o baixo de cada um: Fmaj7, Em7, Dm9, Am7
   const ACORDES = [
@@ -111,7 +112,15 @@
   let ctx = null, mestre = null, entradaPad = null, entradaBrilho = null;
   let proximo = 0, indice = 0;
   let ligada = false;
-  try { ligada = localStorage.getItem(CHAVE) === "1"; } catch (e) { /* sem memória */ }
+  let nivel = VOLUME_PADRAO;
+  try {
+    ligada = localStorage.getItem(CHAVE) === "1";
+    const v = parseInt(localStorage.getItem(CHAVE_VOLUME), 10);
+    if (v >= 0 && v <= 100) nivel = v;
+  } catch (e) { /* sem memória */ }
+
+  // volume da barrinha (0 a 100) para o volume do som; a curva deixa o ajuste mais natural ao ouvido
+  const ganho = () => 0.8 * Math.pow(nivel / 100, 1.5);
 
   const freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -136,29 +145,15 @@
     return conv;
   }
 
-  function chiado() {
-    // leve chiado de vinil, bem baixinho
-    const tam = ctx.sampleRate * 4;
-    const buf = ctx.createBuffer(1, tam, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < tam; i++) d[i] = Math.random() < 0.0004 ? (Math.random() * 2 - 1) : (Math.random() * 2 - 1) * 0.02;
-    const fonte = ctx.createBufferSource();
-    fonte.buffer = buf;
-    fonte.loop = true;
-    const passa = ctx.createBiquadFilter();
-    passa.type = "highpass";
-    passa.frequency.value = 1200;
-    const g = ctx.createGain();
-    g.gain.value = 0.05;
-    fonte.connect(passa).connect(g).connect(mestre);
-    fonte.start();
-  }
-
   function montar() {
     ctx = new Contexto();
     mestre = ctx.createGain();
     mestre.gain.value = 0;
-    mestre.connect(ctx.destination);
+    const suave = ctx.createBiquadFilter();
+    suave.type = "lowpass";
+    suave.frequency.value = 5000;
+    suave.Q.value = 0.5;
+    mestre.connect(suave).connect(ctx.destination);
 
     // filtro geral que "respira" devagar
     const filtro = ctx.createBiquadFilter();
@@ -174,9 +169,12 @@
     filtro.connect(mestre);
 
     const rev = reverberacao();
+    const revFiltro = ctx.createBiquadFilter(); // eco sem "ar" de ruído
+    revFiltro.type = "lowpass";
+    revFiltro.frequency.value = 2500;
     const revG = ctx.createGain();
-    revG.gain.value = 0.55;
-    rev.connect(revG).connect(mestre);
+    revG.gain.value = 0.5;
+    rev.connect(revFiltro).connect(revG).connect(mestre);
 
     entradaPad = ctx.createGain();
     entradaPad.connect(filtro);
@@ -195,7 +193,6 @@
     atraso.connect(rev);
     atraso.connect(mestre);
 
-    chiado();
     proximo = ctx.currentTime + 0.2;
     setInterval(agendar, 250);
   }
@@ -203,13 +200,13 @@
   function pad(nota, t, fim, pan) {
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.035, t + 2.5);
-    g.gain.setValueAtTime(0.035, fim);
+    g.gain.linearRampToValueAtTime(0.06, t + 2.5);
+    g.gain.setValueAtTime(0.06, fim);
     g.gain.linearRampToValueAtTime(0, fim + 3);
     g.connect(lado(entradaPad, pan));
-    for (const desvio of [-7, 7]) {
+    for (const desvio of [-4, 4]) {
       const o = ctx.createOscillator();
-      o.type = "sawtooth";
+      o.type = "triangle";
       o.frequency.value = freq(nota);
       o.detune.value = desvio;
       o.connect(g);
@@ -287,12 +284,34 @@
   barras.setAttribute("aria-hidden", "true");
   for (let i = 0; i < 3; i++) barras.append(document.createElement("i"));
   botao.append(nota, barras);
-  document.body.append(botao);
+  const faixa = document.createElement("span");
+  faixa.className = "faixa-volume";
+  const regua = document.createElement("input");
+  regua.type = "range";
+  regua.min = "0";
+  regua.max = "100";
+  regua.step = "1";
+  regua.value = String(nivel);
+  regua.className = "volume-musica";
+  regua.setAttribute("aria-label", "Volume da música de fundo");
+  regua.title = "Volume";
+  faixa.append(regua);
+  const caixa = document.createElement("div");
+  caixa.className = "musica";
+  caixa.append(faixa, botao);
+  document.body.append(caixa);
+
+  regua.addEventListener("input", () => {
+    nivel = parseInt(regua.value, 10) || 0;
+    try { localStorage.setItem(CHAVE_VOLUME, String(nivel)); } catch (e) { /* ok */ }
+    if (ctx && ligada) volume(ganho(), 0.15);
+  });
 
   const tocando = () => !!ctx && ctx.state === "running";
 
   function mostrar() {
     const agora = ligada && tocando();
+    caixa.classList.toggle("ligada", ligada);
     botao.classList.toggle("tocando", agora);
     botao.classList.toggle("esperando", ligada && !agora);
     botao.setAttribute("aria-pressed", ligada ? "true" : "false");
@@ -304,7 +323,7 @@
 
   function tocar() {
     if (!ctx) montar();
-    volume(VOLUME, 3);
+    volume(ganho(), 3);
     Promise.resolve(ctx.resume()).then(mostrar, mostrar);
   }
 
@@ -326,7 +345,7 @@
   if (ligada) {
     tocar();
     const continuar = (ev) => {
-      if (botao.contains(ev.target)) return; // o próprio botão cuida disso
+      if (caixa.contains(ev.target)) return; // o próprio botão cuida disso
       ["pointerdown", "keydown"].forEach((e) => document.removeEventListener(e, continuar, true));
       if (ligada && !tocando()) tocar();
     };
