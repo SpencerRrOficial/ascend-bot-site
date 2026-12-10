@@ -27,6 +27,7 @@
       <button class="abrir-menu" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
     </div>
   </header>
+  <div class="dentro voltar-inicio"><a href="./">← Voltar para o início do Asky</a></div>
   <main class="texto">
     <h1>Política de Privacidade</h1>
     <p class="data">Última atualização: 10 de dezembro de 2026</p>
@@ -59,6 +60,12 @@
         saíram e quantas mensagens foram enviadas). Nenhum nome, ID ou texto de mensagem entra nessa conta</td>
         <td>Mostrar o crescimento e a atividade do servidor no painel do site (plano PRO)</td>
         <td>90 dias (os dias mais antigos são apagados sozinhos)</td></tr>
+      <tr><td><strong>Chat com o criador</strong> (só de quem usar o "Falar com o criador" no painel): seu ID do
+        Discord, nome e foto de perfil, as mensagens trocadas e quando foram enviadas</td>
+        <td>Responder você, avisar o criador quando chega mensagem e avisar você (no chat e, se der, no privado do
+        Discord) quando houver resposta ou quando for melhor abrir um ticket no servidor oficial</td>
+        <td>90 dias depois da última mensagem da conversa (apagado sozinho). Peça a exclusão antes pelo contato
+        (seção 9)</td></tr>
       <tr><td><strong>Avisos de moderação</strong>: ID do membro avisado, motivo escrito pelo moderador,
         ID do moderador e data</td>
         <td>Histórico de moderação do servidor (<code>/avisar</code>, <code>/avisos</code>)</td>
@@ -189,7 +196,10 @@
         servidor (código, quem criou e quantas vezes foi usado) para descobrir por qual convite cada pessoa entrou.
         Essa lista fica só na memória e some quando o bot reinicia.</li>
       <li><strong>Site do Asky.</strong> O site (GitHub Pages) não usa cookies nem ferramentas de rastreamento. Ele
-        só busca no bot números públicos, como quantos servidores usam o Asky, e a lista de novidades.</li>
+        só busca no bot números públicos, como quantos servidores usam o Asky, e a lista de novidades. Para contar as
+        visitas, a página inicial guarda no seu navegador só a data da última visita (para não contar você duas vezes
+        no mesmo dia). O bot guarda apenas o total de visitas; o seu endereço de internet fica só na memória, embaralhado
+        e por no máximo 6 horas, e nunca é gravado.</li>
     </ul>
 
     <h2>4. Texto das mensagens nos logs (desligado por padrão)</h2>
@@ -263,6 +273,8 @@
       <div>
         <a class="logo" href="./"><img src="asky.svg" data-asky alt=""><span><b>ASKY</b></span></a>
         <p>Bot de Discord completo e seguro, feito pelo Ascend Studio.</p>
+        <a class="criador-mini" data-contato href="#"><img src="asky.svg" data-criador-avatar alt="">
+          <span>Criado por <b data-criador-nome>—</b></span></a>
       </div>
       <div>
         <h4>Asky</h4>
@@ -276,6 +288,7 @@
         <a href="comandos.html">Comandos</a>
         <a href="./#perguntas">Perguntas frequentes</a>
         <a data-oficial href="#">Servidor oficial</a>
+        <a data-contato href="#">Falar com o criador</a>
       </div>
       <div>
         <h4>Confiança</h4>

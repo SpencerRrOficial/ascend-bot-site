@@ -17,6 +17,17 @@
   document.querySelectorAll("[data-adicionar]").forEach((a) => (a.href = BOT + "/api/adicionar"));
   document.querySelectorAll("[data-oficial]").forEach((a) => (a.href = BOT + "/api/servidor-oficial"));
   document.querySelectorAll("[data-painel]").forEach((a) => (a.href = BOT + "/painel"));
+  document.querySelectorAll("[data-contato]").forEach((a) => (a.href = BOT + "/painel#/contato"));
+
+  // visitas: só na página inicial, uma vez por dia neste navegador (o bot guarda só o total)
+  const inicio = document.querySelector("[data-visitas]");
+  let hoje = "";
+  try { hoje = new Date().toISOString().slice(0, 10); } catch (e) { /* sem data */ }
+  let contar = false;
+  try { contar = !!inicio && localStorage.getItem("asky_visita") !== hoje; } catch (e) { contar = !!inicio; }
+  const visita = contar
+    ? fetch(BOT + "/api/visita", { method: "POST" }).then(() => { try { localStorage.setItem("asky_visita", hoje); } catch (e) { /* ok */ } }).catch(() => {})
+    : Promise.resolve();
 
   function formatar(n) {
     if (typeof n !== "number") return "—";
@@ -26,7 +37,8 @@
     document.querySelectorAll("[data-" + chave + "]").forEach((e) => (e.textContent = valor));
   }
 
-  fetch(BOT + "/api/status").then((r) => r.json()).then((s) => {
+  const cdn = (u) => typeof u === "string" && u.startsWith("https://cdn.discordapp.com/");
+  visita.then(() => fetch(BOT + "/api/status")).then((r) => r.json()).then((s) => {
     definir("servidores", formatar(s.servidores));
     definir("membros", formatar(s.membros));
     if (s.versao) definir("versao", "v" + s.versao);
@@ -34,6 +46,12 @@
       document.querySelectorAll("img[data-asky]").forEach((img) => (img.src = s.avatar));
     }
     if (s.preco_pro) definir("preco", s.preco_pro);
+    if (s.visitas) definir("visitas", formatar(s.visitas.total));
+    if (s.criador) {
+      definir("criador-nome", s.criador.nome);
+      definir("criador-usuario", "· @" + s.criador.usuario);
+      if (cdn(s.criador.avatar)) document.querySelectorAll("img[data-criador-avatar]").forEach((img) => (img.src = s.criador.avatar));
+    }
   }).catch(() => { /* o site continua funcionando sem os números */ });
 
   // página de novidades

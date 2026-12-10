@@ -127,7 +127,7 @@ img { max-width: 100%; }
 .faixa-numeros { border-bottom: 1px solid var(--borda); background: var(--fundo2); }
 .faixa-numeros .dentro {
   max-width: var(--largura); margin: 0 auto; padding: 28px 24px;
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: center;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; text-align: center;
 }
 .faixa-numeros b { display: block; font-size: 2rem; color: var(--ouro); line-height: 1.2; }
 .faixa-numeros span { color: var(--suave); font-size: 0.9rem; }
@@ -272,4 +272,29 @@ main.texto .versao h2 { margin: 4px 0 10px; color: var(--texto); font-size: 1.15
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- voltar, criador ---------- */
+.voltar-inicio { max-width: var(--largura); margin: 0 auto; padding: 18px 24px 0; }
+.voltar-inicio a { color: var(--suave); font-size: 0.92rem; font-weight: 600; }
+.voltar-inicio a:hover { color: var(--ouro); }
+.criador {
+  max-width: 900px; margin: 0 auto; display: flex; gap: 36px; align-items: center;
+  background: linear-gradient(135deg, rgba(232, 190, 74, 0.10), var(--cartao) 60%); border: 1px solid var(--borda);
+  border-radius: 22px; padding: 36px;
+}
+.criador-foto {
+  width: 150px; height: 150px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #000;
+  border: 3px solid var(--ouro); box-shadow: 0 0 0 8px rgba(232, 190, 74, 0.10), 0 0 50px rgba(232, 190, 74, 0.30);
+}
+.criador-texto h2 { margin: 6px 0 2px; }
+.cargo-criador { color: var(--ouro); font-weight: 600; margin: 0 0 12px; }
+.criador-texto p { color: var(--suave); }
+.criador-mini { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--suave); font-size: 0.9rem; }
+.criador-mini img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1px solid var(--ouro); }
+.criador-mini b { color: var(--texto); }
+@media (max-width: 720px) {
+  .criador { flex-direction: column; text-align: center; padding: 26px; }
+  .criador .botoes { justify-content: center; }
+  .faixa-numeros .dentro { grid-template-columns: repeat(2, 1fr); }
 }
