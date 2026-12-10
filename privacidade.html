@@ -5,23 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Política de Privacidade — Asky</title>
   <meta name="description" content="O que o Asky coleta, por quanto tempo guarda e como pedir a exclusão.">
+  <meta name="theme-color" content="#09090c">
+  <link rel="icon" href="asky.svg" type="image/svg+xml">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-  <header>
-    <div class="topo">
-      <a class="marca" href="./"><span>Asky</span></a>
-      <nav>
+  <header class="cabecalho">
+    <div class="dentro">
+      <a class="logo" href="./"><img src="asky.svg" data-asky alt=""><span><b>ASKY</b></span></a>
+      <nav class="menu-site" aria-label="Menu">
+        <a href="./#sistemas">Sistemas</a>
+        <a href="./#planos">Planos</a>
         <a href="comandos.html">Comandos</a>
+        <a href="novidades.html">Novidades</a>
         <a href="seguranca.html">Segurança</a>
-        <a href="termos.html">Termos de Uso</a>
-        <a href="privacidade.html" aria-current="page">Privacidade</a>
       </nav>
+      <div class="acoes">
+        <a class="botao pequeno" data-painel href="#">Painel</a>
+        <a class="botao ouro pequeno" data-adicionar href="#">Adicionar ao Discord</a>
+      </div>
+      <button class="abrir-menu" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
     </div>
   </header>
-  <main>
+  <main class="texto">
     <h1>Política de Privacidade</h1>
-    <p class="data">Última atualização: 8 de dezembro de 2026</p>
+    <p class="data">Última atualização: 10 de dezembro de 2026</p>
 
     <div class="resumo">
       <p><strong>Resumo:</strong> o Asky guarda só o necessário para funcionar em cada servidor
@@ -132,6 +140,14 @@
         <code>/convites ranking</code>)</td>
         <td>Enquanto o bot estiver no servidor (apagado com <code>/apagar_dados</code>, quando a staff zera o
         ranking ou quando o bot sai). O sistema pode ser desligado em <code>/estrutura sistemas</code></td></tr>
+      <tr><td><strong>Login no painel do Asky</strong> (só de quem entrar no painel pelo navegador): seu ID do
+        Discord, nome, foto de perfil e a lista dos seus servidores (ID, nome, ícone, se você é dono e as suas
+        permissões neles), informados pelo Discord no login (escopos <code>identify</code> e <code>guilds</code>)</td>
+        <td>Mostrar os servidores que você pode gerenciar e conferir a sua permissão antes de cada mudança. O acesso
+        entregue pelo Discord é usado uma vez e devolvido na hora: nenhum token do Discord é guardado. As mudanças
+        feitas pelo painel ficam registradas no canal de registros do próprio servidor, com quem fez</td>
+        <td>Só na memória do bot, por até 7 dias ou até você sair do painel (o que vier antes). Some também quando o
+        bot reinicia. O navegador guarda um cookie de sessão do painel, que não serve para rastrear você</td></tr>
     </table>
 
     <h2>3. O que o bot lê, mas não guarda</h2>
@@ -166,6 +182,8 @@
       <li><strong>Convites do servidor.</strong> Com o sistema de convites ligado, o bot lê a lista de convites do
         servidor (código, quem criou e quantas vezes foi usado) para descobrir por qual convite cada pessoa entrou.
         Essa lista fica só na memória e some quando o bot reinicia.</li>
+      <li><strong>Site do Asky.</strong> O site (GitHub Pages) não usa cookies nem ferramentas de rastreamento. Ele
+        só busca no bot números públicos, como quantos servidores usam o Asky, e a lista de novidades.</li>
     </ul>
 
     <h2>4. Texto das mensagens nos logs (desligado por padrão)</h2>
@@ -234,6 +252,34 @@
     <p>Se mudarmos esta política, atualizaremos esta página e a data no topo. Mudanças importantes também
     serão avisadas no canal de atualizações do bot.</p>
   </main>
-  <footer><div>© 2026 Ascend Studio. O Asky não é afiliado ao Discord.</div></footer>
+  <footer class="rodape">
+    <div class="dentro">
+      <div>
+        <a class="logo" href="./"><img src="asky.svg" data-asky alt=""><span><b>ASKY</b></span></a>
+        <p>Bot de Discord completo e seguro, feito pelo Ascend Studio.</p>
+      </div>
+      <div>
+        <h4>Asky</h4>
+        <a data-adicionar href="#">Adicionar ao Discord</a>
+        <a data-painel href="#">Painel</a>
+        <a href="./#planos">Planos</a>
+        <a href="novidades.html">Novidades</a>
+      </div>
+      <div>
+        <h4>Ajuda</h4>
+        <a href="comandos.html">Comandos</a>
+        <a href="./#perguntas">Perguntas frequentes</a>
+        <a data-oficial href="#">Servidor oficial</a>
+      </div>
+      <div>
+        <h4>Confiança</h4>
+        <a href="seguranca.html">Segurança</a>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="termos.html">Termos de Uso</a>
+      </div>
+    </div>
+    <div class="final">© 2026 Ascend Studio · O Asky não é afiliado ao Discord.</div>
+  </footer>
+  <script src="site.js" defer></script>
 </body>
 </html>

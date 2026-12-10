@@ -3,37 +3,270 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Asky — Ascend Studio</title>
-  <meta name="description" content="Termos de Uso e Política de Privacidade do Asky, bot de Discord do Ascend Studio.">
+  <title>Asky — bot de Discord do Ascend Studio</title>
+  <meta name="description" content="Asky: verificação do Roblox, tickets, convites, níveis, boas-vindas, moderação e proteção contra raids para o seu servidor do Discord.">
+  <meta name="theme-color" content="#09090c">
+  <link rel="icon" href="asky.svg" type="image/svg+xml">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-  <header>
-    <div class="topo">
-      <a class="marca" href="./"><span>Asky</span></a>
-      <nav>
+  <header class="cabecalho">
+    <div class="dentro">
+      <a class="logo" href="./"><img src="asky.svg" data-asky alt=""><span><b>ASKY</b></span></a>
+      <nav class="menu-site" aria-label="Menu">
+        <a href="./#sistemas">Sistemas</a>
+        <a href="./#planos">Planos</a>
         <a href="comandos.html">Comandos</a>
+        <a href="novidades.html">Novidades</a>
         <a href="seguranca.html">Segurança</a>
-        <a href="termos.html">Termos de Uso</a>
-        <a href="privacidade.html">Privacidade</a>
       </nav>
+      <div class="acoes">
+        <a class="botao pequeno" data-painel href="#">Painel</a>
+        <a class="botao ouro pequeno" data-adicionar href="#">Adicionar ao Discord</a>
+      </div>
+      <button class="abrir-menu" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
     </div>
   </header>
-  <main>
-    <h1>Asky</h1>
-    <p class="data">Bot de segurança e sistemas para Discord, criado pelo Ascend Studio.</p>
-    <div class="resumo">
-      <p>Configuração de canais, boas-vindas, logs, moderação, publicações, sorteios, cargos de aviso e
-      proteções opcionais para o seu servidor. Depois de adicionar o bot, um administrador usa
-      <code>/estrutura asky</code> e <code>/ajuda</code>.</p>
+  <section class="heroi">
+    <div class="dentro">
+      <div>
+        <span class="etiqueta">Bot de Discord · Ascend Studio</span>
+        <h1>Tudo que o seu servidor precisa, <span class="dourado">num bot só.</span></h1>
+        <p class="sub">O Asky monta a estrutura do seu servidor em minutos e cuida do resto: verificação do Roblox,
+          tickets, convites, níveis, boas-vindas, moderação e proteção contra raids. Você escolhe o que usar.</p>
+        <div class="botoes">
+          <a class="botao ouro grande" data-adicionar href="#">Adicionar ao Discord</a>
+          <a class="botao grande" data-painel href="#">Abrir o painel</a>
+        </div>
+        <div class="confianca"><span>Grátis para começar</span><span>Nunca pede senha</span><span>Em português, inglês e espanhol</span></div>
+      </div>
+      <div class="palco" aria-hidden="true">
+        <img class="mascote" src="asky.svg" data-asky alt="">
+        <div class="cartao-discord um">
+          <div class="marca-asky">📨 ASKY · Convites</div>
+          <b>Novo membro</b>
+          <div class="grade"><div><strong>Convidado por</strong>@lucas</div><div><strong>Convites</strong>12</div><div><strong>Posição</strong>#2</div></div>
+        </div>
+        <div class="cartao-discord dois">
+          <div class="marca-asky">🎮 ASKY · Roblox</div>
+          <b>Conta do Roblox verificada</b>
+          <div class="grade"><div><strong>Roblox</strong>@Ghost</div><div><strong>Conta</strong>7 anos</div><div><strong>Grupo</strong>Sargento</div></div>
+        </div>
+      </div>
     </div>
-    <div class="cartoes">
-      <a class="cartao" href="comandos.html"><strong>Comandos</strong><span>Todos os comandos do Asky, por categoria.</span></a>
-      <a class="cartao" href="seguranca.html"><strong>Segurança</strong><span>O que o Asky nunca faz, a trava anti-raid e a verificação oficial do Roblox.</span></a>
-      <a class="cartao" href="termos.html"><strong>Termos de Uso</strong><span>Regras para usar o bot no seu servidor.</span></a>
-      <a class="cartao" href="privacidade.html"><strong>Política de Privacidade</strong><span>O que o bot guarda, por quanto tempo e como apagar.</span></a>
+  </section>
+
+  <section class="faixa-numeros">
+    <div class="dentro">
+      <div><b data-servidores>—</b><span>servidores</span></div>
+      <div><b data-membros>—</b><span>membros protegidos</span></div>
+      <div><b>13</b><span>sistemas</span></div>
+      <div><b data-versao>—</b><span>versão atual</span></div>
     </div>
-  </main>
-  <footer><div>© 2026 Ascend Studio. O Asky não é afiliado ao Discord.</div></footer>
+  </section>
+
+  <section class="secao" id="sistemas">
+    <div class="centro">
+      <span class="etiqueta">Sistemas</span>
+      <h2>Ligue só o que você quer usar</h2>
+      <p class="intro">Cada sistema liga e desliga com um clique, pelo Discord ou pelo painel. O que agir sozinho
+        no servidor (filtro e segurança) vem desligado até você decidir.</p>
+    </div>
+    <div class="grade-sistemas">
+      <div class="sistema">
+        <div class="emoji">👋</div>
+        <h3>Boas-vindas</h3>
+        <p>Cartão para quem entra e aviso de quem sai, com o cargo de membro automático.</p>
+      </div>
+      <div class="sistema">
+        <div class="emoji">🎮</div>
+        <h3>Verificação do Roblox</h3>
+        <p>Login oficial do Roblox, cargos por grupo, rank, insígnia e gamepass, e apelido automático.</p>
+      </div>
+      <div class="sistema">
+        <div class="emoji">🔒</div>
+        <h3>Registros</h3>
+        <p>Logs privados para a staff: mensagens, membros, cargos, canais, calls e moderação.</p>
+      </div>
+      <div class="sistema">
+        <div class="emoji">🔨</div>
+        <h3>Moderação</h3>
+        <p>Banir, expulsar, silenciar, avisos e limpar mensagens, com a trava anti-raid.</p>
+      </div>
+      <div class="sistema">
+        <div class="emoji">🎫</div>
+        <h3>Tickets</h3>
+        <p>Atendimento em canais privados, com tipos, transcript e avaliação.</p>
+      </div>
+      <div class="sistema">
+        <div class="emoji">🏆</div>
+        <h3>Níveis</h3>
+        <p>XP por mensagens e calls, brasões, ranking do servidor e ranking global.</p>
+      </div>
+      <div class="sistema">
+        <div class="emoji">📨</div>
+        <h3>Convites</h3>
+        <p>Descobre quem convidou cada pessoa e monta o ranking de quem mais convidou.</p>
+      </div>
+      <div class="sistema">
+        <div class="emoji">🎉</div>
+        <h3>Sorteios</h3>
+        <p>Sorteios justos com requisitos, vencedores automáticos e painel de criação.</p>
+      </div>
+      <div class="sistema">
+        <div class="emoji">📢</div>
+        <h3>Anúncios e publicações</h3>
+        <p>Anúncios com prévia e o estúdio de publicações com modelos, imagens e botões.</p>
+      </div>
+      <div class="sistema">
+        <div class="emoji">🔔</div>
+        <h3>Cargos de aviso</h3>
+        <p>Os membros escolhem de quais avisos querem ser marcados.</p>
+      </div>
+      <div class="sistema">
+        <div class="emoji">💡</div>
+        <h3>Sugestões</h3>
+        <p>Canal de ideias com votação 👍 e 👎 automática.</p>
+      </div>
+      <div class="sistema">
+        <div class="emoji">🧹</div>
+        <h3>Filtro</h3>
+        <p>Apaga palavrões e conteúdo adulto e avisa a pessoa (vem desligado).</p>
+      </div>
+      <div class="sistema">
+        <div class="emoji">🛡️</div>
+        <h3>Segurança</h3>
+        <p>Barra bots, apps e webhooks suspeitos, raids, ataques e spam (vem desligado).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="centro">
+      <span class="etiqueta">Como funciona</span>
+      <h2>Pronto em três passos</h2>
+      <p class="intro">Sem configurar canal por canal: o Asky cria tudo e você ajusta o que quiser.</p>
+    </div>
+    <div class="passos">
+      <div class="passo"><h3>Adicione o Asky</h3><p>Um clique no botão “Adicionar ao Discord” e escolha o seu servidor.</p></div>
+      <div class="passo"><h3>Monte a estrutura</h3><p>Use <code>/estrutura asky</code>: categorias, canais e cargos são criados com uma prévia antes.</p></div>
+      <div class="passo"><h3>Escolha os sistemas</h3><p>Ligue e configure cada sistema pelo Discord ou pelo painel no navegador.</p></div>
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="centro">
+      <span class="etiqueta">Confiança</span>
+      <h2>Feito para ser seguro</h2>
+      <p class="intro">O Asky é novo, então mostramos exatamente o que ele faz e o que ele nunca faz.</p>
+    </div>
+    <div class="destaques">
+      <div class="destaque"><h3>Trava anti-raid</h3><p>Banir, expulsar e apagar em massa é bloqueado automaticamente, mesmo
+        se alguém da staff tentar abusar.</p></div>
+      <div class="destaque"><h3>Verificação oficial do Roblox</h3><p>Login pelo site do próprio Roblox. O Asky nunca vê a
+        sua senha e não guarda nenhum acesso.</p></div>
+      <div class="destaque"><h3>Seus dados, suas regras</h3><p>Nada de ler mensagens para guardar. Os dados do servidor
+        são apagados com <code>/apagar_dados</code> ou quando o Asky sai.</p></div>
+    </div>
+    <p class="centro"><a class="botao" href="seguranca.html">Ver a página de segurança</a></p>
+  </section>
+
+  <section class="secao" id="planos">
+    <div class="centro">
+      <span class="etiqueta">Planos</span>
+      <h2>Comece grátis. Vá de PRO quando crescer.</h2>
+      <p class="intro">O plano Free já tem todos os sistemas. O PRO libera limites maiores e recursos avançados.</p>
+    </div>
+    <div class="planos">
+      <div class="plano">
+        <h3>🆓 Free</h3>
+        <div class="preco">R$ 0 <small>para sempre</small></div>
+        <ul>
+          <li>Todos os recursos de comunidade: boas-vindas, logs, moderação, filtro, segurança, publicações, sorteios e cargos de ping</li>
+          <li>Verificação do Roblox com cargos automáticos</li>
+          <li>Até 70 binds do Roblox (grupo, rank, insígnia e gamepass)</li>
+          <li>Tickets com até 5 tipos, transcripts, avaliação do atendimento e encerramento por inatividade</li>
+        </ul>
+        <a class="botao" data-adicionar href="#">Começar grátis</a>
+      </div>
+      <div class="plano pro">
+        <span class="fita">MAIS COMPLETO</span>
+        <h3>💎 PRO</h3>
+        <div class="preco">R$ 50 <small>por mês, no Pix</small></div>
+        <ul>
+          <li>Tudo do plano Free</li>
+          <li>Binds do Roblox sem limite</li>
+          <li>Binds que passaram do limite voltam a funcionar sozinhas ao renovar o PRO</li>
+          <li>Tickets turbinados: até 25 tipos, formulário antes de abrir, equipe por tipo, banner no painel, transcript no privado, horário de atendimento, alerta de ticket sem resposta e estatísticas da equipe</li>
+          <li>Prioridade no suporte com a equipe do Ascend Studio</li>
+        </ul>
+        <a class="botao ouro" data-oficial href="#">Assinar o PRO</a>
+      </div>
+    </div>
+    <p class="como-pagar">Como assinar: entre no servidor oficial do Ascend Studio, abra um ticket, pague no
+      <b>Pix</b> e informe o ID do seu servidor. O PRO é ativado logo depois da confirmação.</p>
+  </section>
+
+  <section class="secao estreita" id="perguntas">
+    <div class="centro">
+      <span class="etiqueta">Perguntas frequentes</span>
+      <h2>Dúvidas comuns</h2>
+    </div>
+    <div class="perguntas">
+      <details><summary>O Asky é gratuito?</summary><p>Sim. Todos os sistemas funcionam no plano Free. O PRO
+        (R$ 50 por mês, no Pix) libera limites maiores e recursos avançados.</p></details>
+      <details><summary>Por que o Asky pede tantas permissões?</summary><p>Para criar canais e cargos, dar cargos
+        automáticos e moderar. Ações perigosas passam pela trava anti-raid, e os cargos dados automaticamente nunca
+        têm permissões de staff.</p></details>
+      <details><summary>A verificação do Roblox é segura?</summary><p>Sim. O login é feito no site oficial do
+        Roblox, que só informa ao Asky o seu ID e o seu nome. O acesso é usado uma vez e devolvido na hora.</p></details>
+      <details><summary>Posso usar só alguns sistemas?</summary><p>Pode. Em <code>/estrutura sistemas</code> ou no
+        painel você liga e desliga cada sistema quando quiser.</p></details>
+      <details><summary>O Asky lê as minhas mensagens?</summary><p>Ele vê as mensagens só para os recursos que você
+        ligar (filtro, níveis, anti-spam) e não guarda o texto delas.</p></details>
+      <details><summary>Como falo com a equipe?</summary><p>No <a data-oficial href="#">servidor oficial do Ascend
+        Studio</a>, abrindo um ticket.</p></details>
+    </div>
+  </section>
+
+  <div class="envolve-chamada">
+    <section class="chamada">
+      <h2>Pronto para deixar o seu servidor <span class="dourado">no próximo nível?</span></h2>
+      <p>Adicione o Asky agora. Leva menos de um minuto.</p>
+      <div class="botoes">
+        <a class="botao ouro grande" data-adicionar href="#">Adicionar ao Discord</a>
+        <a class="botao grande" href="comandos.html">Ver os comandos</a>
+      </div>
+    </section>
+  </div>
+  <footer class="rodape">
+    <div class="dentro">
+      <div>
+        <a class="logo" href="./"><img src="asky.svg" data-asky alt=""><span><b>ASKY</b></span></a>
+        <p>Bot de Discord completo e seguro, feito pelo Ascend Studio.</p>
+      </div>
+      <div>
+        <h4>Asky</h4>
+        <a data-adicionar href="#">Adicionar ao Discord</a>
+        <a data-painel href="#">Painel</a>
+        <a href="./#planos">Planos</a>
+        <a href="novidades.html">Novidades</a>
+      </div>
+      <div>
+        <h4>Ajuda</h4>
+        <a href="comandos.html">Comandos</a>
+        <a href="./#perguntas">Perguntas frequentes</a>
+        <a data-oficial href="#">Servidor oficial</a>
+      </div>
+      <div>
+        <h4>Confiança</h4>
+        <a href="seguranca.html">Segurança</a>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="termos.html">Termos de Uso</a>
+      </div>
+    </div>
+    <div class="final">© 2026 Ascend Studio · O Asky não é afiliado ao Discord.</div>
+  </footer>
+  <script src="site.js" defer></script>
 </body>
 </html>

@@ -5,21 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Termos de Uso — Asky</title>
   <meta name="description" content="Termos de Uso do Asky, bot de Discord do Ascend Studio.">
+  <meta name="theme-color" content="#09090c">
+  <link rel="icon" href="asky.svg" type="image/svg+xml">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-  <header>
-    <div class="topo">
-      <a class="marca" href="./"><span>Asky</span></a>
-      <nav>
+  <header class="cabecalho">
+    <div class="dentro">
+      <a class="logo" href="./"><img src="asky.svg" data-asky alt=""><span><b>ASKY</b></span></a>
+      <nav class="menu-site" aria-label="Menu">
+        <a href="./#sistemas">Sistemas</a>
+        <a href="./#planos">Planos</a>
         <a href="comandos.html">Comandos</a>
+        <a href="novidades.html">Novidades</a>
         <a href="seguranca.html">Segurança</a>
-        <a href="termos.html" aria-current="page">Termos de Uso</a>
-        <a href="privacidade.html">Privacidade</a>
       </nav>
+      <div class="acoes">
+        <a class="botao pequeno" data-painel href="#">Painel</a>
+        <a class="botao ouro pequeno" data-adicionar href="#">Adicionar ao Discord</a>
+      </div>
+      <button class="abrir-menu" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
     </div>
   </header>
-  <main>
+  <main class="texto">
     <h1>Termos de Uso</h1>
     <p class="data">Última atualização: 8 de dezembro de 2026</p>
 
@@ -125,6 +133,34 @@
     <a href="https://github.com/SpencerRrOficial/ascend-bot-site/issues" rel="noopener">github.com/SpencerRrOficial/ascend-bot-site/issues</a>
     ou fale com a equipe no servidor oficial do Ascend Studio no Discord.</p>
   </main>
-  <footer><div>© 2026 Ascend Studio. O Asky não é afiliado ao Discord.</div></footer>
+  <footer class="rodape">
+    <div class="dentro">
+      <div>
+        <a class="logo" href="./"><img src="asky.svg" data-asky alt=""><span><b>ASKY</b></span></a>
+        <p>Bot de Discord completo e seguro, feito pelo Ascend Studio.</p>
+      </div>
+      <div>
+        <h4>Asky</h4>
+        <a data-adicionar href="#">Adicionar ao Discord</a>
+        <a data-painel href="#">Painel</a>
+        <a href="./#planos">Planos</a>
+        <a href="novidades.html">Novidades</a>
+      </div>
+      <div>
+        <h4>Ajuda</h4>
+        <a href="comandos.html">Comandos</a>
+        <a href="./#perguntas">Perguntas frequentes</a>
+        <a data-oficial href="#">Servidor oficial</a>
+      </div>
+      <div>
+        <h4>Confiança</h4>
+        <a href="seguranca.html">Segurança</a>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="termos.html">Termos de Uso</a>
+      </div>
+    </div>
+    <div class="final">© 2026 Ascend Studio · O Asky não é afiliado ao Discord.</div>
+  </footer>
+  <script src="site.js" defer></script>
 </body>
 </html>
