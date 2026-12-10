@@ -298,3 +298,29 @@ main.texto .versao h2 { margin: 4px 0 10px; color: var(--texto); font-size: 1.15
   .criador .botoes { justify-content: center; }
   .faixa-numeros .dentro { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ---------- música de fundo (botão discreto no canto) ---------- */
+.botao-musica {
+  position: fixed; right: 18px; bottom: 18px; z-index: 40;
+  width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  background: rgba(20, 20, 26, 0.82); color: var(--suave);
+  border: 1px solid var(--borda);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  opacity: 0.7; transition: opacity .2s, color .2s, border-color .2s, transform .2s;
+}
+.botao-musica:hover, .botao-musica:focus-visible { opacity: 1; color: var(--ouro); border-color: var(--ouro-escuro); transform: translateY(-2px); }
+.botao-musica:focus-visible { outline: 2px solid var(--ouro); outline-offset: 3px; }
+.botao-musica .icone-nota { font-size: 1.15rem; line-height: 1; }
+.botao-musica .barras { display: none; align-items: flex-end; gap: 3px; height: 16px; }
+.botao-musica .barras i { display: block; width: 3px; height: 40%; border-radius: 2px; background: currentColor; }
+.botao-musica.tocando, .botao-musica.esperando { opacity: 1; color: var(--ouro); border-color: var(--ouro-escuro); }
+.botao-musica.tocando .icone-nota, .botao-musica.esperando .icone-nota { display: none; }
+.botao-musica.tocando .barras, .botao-musica.esperando .barras { display: flex; }
+.botao-musica.tocando .barras i { animation: barra-musica 1.1s ease-in-out infinite; }
+.botao-musica.tocando .barras i:nth-child(2) { animation-delay: -.4s; }
+.botao-musica.tocando .barras i:nth-child(3) { animation-delay: -.75s; }
+.botao-musica.esperando .barras i { opacity: .55; }
+@keyframes barra-musica { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+@media (max-width: 720px) { .botao-musica { right: 12px; bottom: 12px; width: 38px; height: 38px; } }
+@media print { .botao-musica { display: none; } }
