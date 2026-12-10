@@ -158,11 +158,13 @@
       <tr><td><strong>Login no painel do Asky</strong> (só de quem entrar no painel pelo navegador): seu ID do
         Discord, nome, foto de perfil e a lista dos seus servidores (ID, nome, ícone, se você é dono e as suas
         permissões neles), informados pelo Discord no login (escopos <code>identify</code> e <code>guilds</code>)</td>
-        <td>Mostrar os servidores que você pode gerenciar e conferir a sua permissão antes de cada mudança. O acesso
-        entregue pelo Discord é usado uma vez e devolvido na hora: nenhum token do Discord é guardado. As mudanças
-        feitas pelo painel ficam registradas no canal de registros do próprio servidor, com quem fez</td>
-        <td>Só na memória do bot, por até 7 dias ou até você sair do painel (o que vier antes). Some também quando o
-        bot reinicia. O navegador guarda um cookie de sessão do painel, que não serve para rastrear você</td></tr>
+        <td>Manter você conectado ao painel, mostrar os servidores que você pode gerenciar e conferir a sua permissão
+        antes de cada mudança. O acesso entregue pelo Discord é usado uma única vez no login e descartado: nenhum token
+        do Discord é guardado. As mudanças feitas pelo painel ficam registradas no canal de registros do próprio
+        servidor, com quem fez</td>
+        <td>Até você clicar em <strong>Sair</strong> ou ficar <strong>24 horas sem usar o painel</strong> (e no máximo
+        30 dias). O bot guarda só um código embaralhado do seu login, que não serve para entrar no painel. O navegador
+        guarda um cookie de sessão do painel, que não serve para rastrear você</td></tr>
     </table>
 
     <h2>3. O que o bot lê, mas não guarda</h2>
