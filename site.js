@@ -7,15 +7,21 @@ const TEXTOS_SITE = {
   pt: { local: "pt-BR", mil: " mil", nenhuma: "Nenhuma novidade ainda.",
         erro: "Não foi possível carregar as novidades agora. Tente de novo em instantes.",
         ligar: "Ligar a música de fundo", desligar: "Desligar a música de fundo",
-        esperando: "A música volta quando você clicar na página", volume: "Volume da música de fundo" },
+        esperando: "A música volta quando você clicar na página", volume: "Volume da música de fundo",
+        anonimo: "Anônimo", novo: "novo no Discord", ano: "1 ano de Discord", anos: "{n} anos de Discord",
+        mes: "1 mês de Discord", meses: "{n} meses de Discord", menos: "Mostrar menos", mais: "Ver o top 100" },
   en: { local: "en-US", mil: "k", nenhuma: "No updates yet.",
         erro: "Couldn't load the updates right now. Please try again in a moment.",
         ligar: "Turn on background music", desligar: "Turn off background music",
-        esperando: "The music comes back when you click on the page", volume: "Background music volume" },
+        esperando: "The music comes back when you click on the page", volume: "Background music volume",
+        anonimo: "Anonymous", novo: "new on Discord", ano: "1 year on Discord", anos: "{n} years on Discord",
+        mes: "1 month on Discord", meses: "{n} months on Discord", menos: "Show less", mais: "See the top 100" },
   es: { local: "es-ES", mil: " mil", nenhuma: "Todavía no hay novedades.",
         erro: "No se pudieron cargar las novedades ahora. Inténtalo de nuevo en unos instantes.",
         ligar: "Activar la música de fondo", desligar: "Desactivar la música de fondo",
-        esperando: "La música vuelve cuando hagas clic en la página", volume: "Volumen de la música de fondo" },
+        esperando: "La música vuelve cuando hagas clic en la página", volume: "Volumen de la música de fondo",
+        anonimo: "Anónimo", novo: "nuevo en Discord", ano: "1 año en Discord", anos: "{n} años en Discord",
+        mes: "1 mes en Discord", meses: "{n} meses en Discord", menos: "Mostrar menos", mais: "Ver el top 100" },
 };
 const TX = TEXTOS_SITE[LINGUA_SITE] || TEXTOS_SITE.pt;
 
@@ -461,4 +467,133 @@ const TX = TEXTOS_SITE[LINGUA_SITE] || TEXTOS_SITE.pt;
     ["pointerdown", "keydown"].forEach((e) => document.addEventListener(e, continuar, true));
   }
   mostrar();
+})();
+
+// Ranking global da economia (página inicial): pódio dos 3 primeiros e a lista até o 100º.
+(function () {
+  const caixa = document.querySelector("[data-ranking]");
+  if (!caixa) return;
+  const BOT = "https://painel.askybotoficial.com.br";
+  const podio = caixa.querySelector("[data-podio]");
+  const lista = caixa.querySelector("[data-lista-ranking]");
+  const vazio = caixa.querySelector("[data-ranking-vazio]");
+  const botao = caixa.querySelector("[data-ranking-mais]");
+  const calmo = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const INICIAL = 10;
+  const MEDALHAS = { 1: "🥇", 2: "🥈", 3: "🥉" };
+
+  function idade(criado) {
+    if (!criado) return "";
+    const dias = (Date.now() / 1000 - criado) / 86400;
+    if (dias < 30) return TX.novo;
+    const anos = Math.floor(dias / 365.25);
+    if (anos >= 1) return anos === 1 ? TX.ano : TX.anos.replace("{n}", anos);
+    const meses = Math.floor(dias / 30.44);
+    return meses <= 1 ? TX.mes : TX.meses.replace("{n}", meses);
+  }
+  function foto(j, classe) {
+    const cdn = typeof j.avatar === "string" && j.avatar.startsWith("https://cdn.discordapp.com/");
+    if (cdn && !j.anonimo) {
+      const img = document.createElement("img");
+      img.className = classe; img.src = j.avatar; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+      img.addEventListener("error", () => img.replaceWith(letra(j, classe)), { once: true });
+      return img;
+    }
+    return letra(j, classe);
+  }
+  function letra(j, classe) {
+    const d = document.createElement("div");
+    d.className = classe + " sem-foto";
+    d.textContent = j.anonimo ? "🕶️" : (String(j.nome || "?").trim()[0] || "?").toUpperCase();
+    return d;
+  }
+  function nome(j) { return j.anonimo ? TX.anonimo : String(j.nome || "?"); }
+  function valorCompleto(j) {
+    const n = Number(j.valor);
+    return isFinite(n) && n < 1e15 ? n.toLocaleString(TX.local) : String(j.valor);
+  }
+  function el(tag, classe, texto) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+
+  function cartaoPodio(j) {
+    const c = el("div", "degrau degrau-" + j.posicao);
+    if (j.posicao === 1) c.append(el("span", "coroa", "👑"));
+    const moldura = el("div", "moldura");
+    moldura.append(foto(j, "avatar-podio"));
+    c.append(moldura, el("span", "medalha", MEDALHAS[j.posicao]), el("strong", "nome-podio", nome(j)));
+    const i = idade(j.criado);
+    if (i) c.append(el("span", "idade", i));
+    const v = el("span", "valor-podio moeda", j.compacto);
+    v.title = valorCompleto(j);
+    c.append(v, el("div", "base", "#" + j.posicao));
+    return c;
+  }
+  function linha(j, i) {
+    const li = el("li", "linha-ranking");
+    li.append(el("span", "pos", "#" + j.posicao), foto(j, "avatar-linha"));
+    const info = el("div", "info");
+    info.append(el("strong", "", nome(j)));
+    const id = idade(j.criado);
+    if (id) info.append(el("span", "idade", id));
+    const v = el("span", "valor moeda", j.compacto);
+    v.title = valorCompleto(j);
+    li.append(info, v);
+    if (!calmo) li.style.transitionDelay = Math.min(i, 12) * 45 + "ms";
+    return li;
+  }
+
+  function mostrar(jogadores) {
+    podio.replaceChildren();
+    lista.replaceChildren();
+    if (!jogadores.length) { vazio.hidden = false; return; }
+    vazio.hidden = true;
+    const topo = jogadores.slice(0, 3);
+    // ordem visual: 2º, 1º, 3º
+    for (const p of [2, 1, 3]) {
+      const j = topo.find((x) => x.posicao === p);
+      if (j) podio.append(cartaoPodio(j));
+    }
+    const resto = jogadores.slice(3);
+    resto.forEach((j, i) => {
+      const li = linha(j, i);
+      if (i >= INICIAL) li.classList.add("escondida");
+      lista.append(li);
+    });
+    if (resto.length > INICIAL) {
+      botao.hidden = false;
+      botao.textContent = TX.mais;
+      botao.onclick = () => {
+        const abrir = botao.dataset.aberto !== "1";
+        botao.dataset.aberto = abrir ? "1" : "";
+        lista.querySelectorAll(".linha-ranking").forEach((li, i) => {
+          if (i >= INICIAL) li.classList.toggle("escondida", !abrir);
+        });
+        botao.textContent = abrir ? TX.menos : TX.mais;
+        observar();
+      };
+    }
+    observar();
+  }
+
+  let olho = null;
+  function observar() {
+    const alvos = caixa.querySelectorAll(".degrau:not(.visivel), .linha-ranking:not(.visivel):not(.escondida)");
+    if (calmo || !("IntersectionObserver" in window)) { alvos.forEach((a) => a.classList.add("visivel")); return; }
+    if (!olho) {
+      olho = new IntersectionObserver((entradas) => {
+        for (const e of entradas) {
+          if (e.isIntersecting) { e.target.classList.add("visivel"); olho.unobserve(e.target); }
+        }
+      }, { threshold: 0.15 });
+    }
+    alvos.forEach((a) => olho.observe(a));
+  }
+
+  fetch(BOT + "/api/economia/ranking").then((r) => r.json()).then((d) => {
+    mostrar(Array.isArray(d.jogadores) ? d.jogadores.slice(0, 100) : []);
+  }).catch(() => { vazio.hidden = false; });
 })();

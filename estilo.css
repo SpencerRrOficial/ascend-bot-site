@@ -422,3 +422,82 @@ main.texto .versao h2 { margin: 4px 0 10px; color: var(--texto); font-size: 1.15
   .idioma { margin-left: auto; margin-right: 8px; }
   .abrir-menu { margin-left: 0; }
 }
+
+/* ---------- ranking global da economia ---------- */
+.ranking { max-width: 760px; margin: 0 auto; }
+.podio {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: end; margin: 10px 0 34px;
+}
+.degrau {
+  position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
+  opacity: 0; transform: translateY(30px) scale(0.96); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.9,.3,1.2);
+}
+.degrau.visivel { opacity: 1; transform: none; }
+.degrau-1 { transition-delay: 0.15s; }
+.degrau-3 { transition-delay: 0.3s; }
+.moldura {
+  position: relative; border-radius: 50%; padding: 4px;
+  background: conic-gradient(from 0deg, #cfd6e2, #7c8595, #eef2f8, #7c8595, #cfd6e2);
+}
+.degrau-1 .moldura { background: conic-gradient(from 0deg, var(--ouro2), var(--ouro-escuro), var(--ouro), var(--ouro-escuro), var(--ouro2)); animation: girar-moldura 6s linear infinite; box-shadow: 0 0 34px rgba(232, 190, 74, 0.45); }
+.degrau-3 .moldura { background: conic-gradient(from 0deg, #e7a66b, #7a4a22, #d68b4b, #7a4a22, #e7a66b); }
+.avatar-podio { display: block; width: 78px; height: 78px; border-radius: 50%; object-fit: cover; background: var(--cartao2); border: 3px solid var(--fundo); }
+.degrau-1 .avatar-podio { width: 104px; height: 104px; animation: girar-moldura 6s linear infinite reverse; }
+.sem-foto { display: grid; place-items: center; font-weight: 800; font-size: 1.6rem; color: var(--ouro2); }
+.coroa { font-size: 2rem; line-height: 1; animation: flutuar 2.6s ease-in-out infinite; filter: drop-shadow(0 4px 10px rgba(232, 190, 74, 0.6)); }
+.medalha { font-size: 1.5rem; margin-top: -18px; position: relative; }
+.nome-podio { color: var(--texto); font-size: 1.02rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.idade { color: var(--suave); font-size: 0.8rem; }
+.valor-podio {
+  font-weight: 800; font-size: 1.15rem; cursor: help;
+  background: linear-gradient(90deg, var(--ouro), var(--ouro2), var(--ouro)); background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: brilho-ouro 3s linear infinite;
+}
+.base {
+  width: 100%; margin-top: 10px; border-radius: 14px 14px 6px 6px; display: grid; place-items: center;
+  font-weight: 800; font-size: 1.4rem; color: rgba(255, 255, 255, 0.85);
+  background: linear-gradient(180deg, var(--cartao2), var(--cartao)); border: 1px solid var(--borda);
+}
+.degrau-1 .base { height: 120px; background: linear-gradient(180deg, rgba(232, 190, 74, 0.35), rgba(232, 190, 74, 0.06)); border-color: rgba(232, 190, 74, 0.45); color: var(--ouro2); }
+.degrau-2 .base { height: 86px; background: linear-gradient(180deg, rgba(207, 214, 226, 0.22), rgba(207, 214, 226, 0.04)); }
+.degrau-3 .base { height: 64px; background: linear-gradient(180deg, rgba(214, 139, 75, 0.25), rgba(214, 139, 75, 0.04)); }
+.lista-ranking { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.linha-ranking {
+  display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 14px;
+  background: var(--cartao); border: 1px solid var(--borda);
+  opacity: 0; transform: translateX(-24px); transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.2s, background 0.2s;
+}
+.linha-ranking.visivel { opacity: 1; transform: none; }
+.linha-ranking:hover { border-color: rgba(232, 190, 74, 0.45); background: var(--cartao2); }
+.linha-ranking.escondida { display: none; }
+.linha-ranking .pos { width: 44px; font-weight: 800; color: var(--suave); font-variant-numeric: tabular-nums; }
+.avatar-linha { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: var(--cartao2); flex: none; }
+.avatar-linha.sem-foto { font-size: 1.05rem; }
+.linha-ranking .info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.linha-ranking .info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha-ranking .valor { font-weight: 800; color: var(--ouro); white-space: nowrap; cursor: help; font-variant-numeric: tabular-nums; }
+.ranking-vazio {
+  text-align: center; color: var(--suave); padding: 30px; border: 1px dashed var(--borda); border-radius: var(--raio);
+}
+.ranking-nota { text-align: center; color: var(--suave); font-size: 0.85rem; margin-top: 18px; }
+[data-ranking-mais] { margin-top: 18px; cursor: pointer; font: inherit; }
+@keyframes girar-moldura { to { transform: rotate(360deg); } }
+@keyframes flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes brilho-ouro { to { background-position: 200% center; } }
+@media (max-width: 560px) {
+  .podio { gap: 8px; }
+  .avatar-podio { width: 58px; height: 58px; }
+  .degrau-1 .avatar-podio { width: 76px; height: 76px; }
+  .valor-podio { font-size: 0.98rem; }
+  .linha-ranking { gap: 10px; padding: 9px 12px; }
+  .linha-ranking .pos { width: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .degrau, .linha-ranking { opacity: 1; transform: none; }
+}
+.moeda { display: inline-flex; align-items: center; gap: 6px; }
+.moeda::before {
+  content: ""; flex: none; width: 0.95em; height: 0.95em; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--ouro2), var(--ouro) 55%, var(--ouro-escuro));
+  box-shadow: inset 0 0 0 2px rgba(149, 112, 29, 0.55), 0 0 8px rgba(232, 190, 74, 0.35);
+}

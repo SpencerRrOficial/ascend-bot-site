@@ -60,7 +60,7 @@
   <div class="dentro voltar-inicio"><a href="./">← Volver al inicio de Asky</a></div>
   <main class="texto">
     <h1>Política de Privacidad</h1>
-    <p class="data">Última actualización: 10 de diciembre de 2026</p>
+    <p class="data">Última actualización: 12 de diciembre de 2026</p>
     <p class="data">Esta es una traducción. Si hay alguna diferencia, la <a href="/privacidade.html" lang="pt-BR">versión en portugués</a> es la oficial.</p>
 
     <div class="resumo">
@@ -187,6 +187,28 @@
         (<code>/convites ver</code>, <code>/convites ranking</code>)</td>
         <td>Mientras el bot esté en el servidor (se borra con <code>/apagar_dados</code>, cuando el staff reinicia el
         ranking o cuando el bot sale). El sistema se puede desactivar en <code>/estrutura sistemas</code></td></tr>
+      <tr><td><strong>Economía en el servidor</strong> (solo en servidores que montaron la economía): tu ID de Discord,
+        el ID del servidor, el dinero del juego en la cartera, en el banco e invertido, el cargo de la carrera y los
+        productos comprados en la tienda, los tiempos de espera de las actividades, si estás preso, a dónde van los
+        premios de las apuestas y contadores del juego (trabajos, crímenes, robos, apuestas ganadas y perdidas, mayor
+        premio). Durante una ronda de apuestas, el valor apostado y la opción elegida</td>
+        <td>Hacer funcionar la economía (<code>/banco</code>, <code>/loja</code>, <code>/perfil economia</code>,
+        apuestas) y armar el ranking del servidor (<code>/economia top</code>). Lo que pasa en la economía también se
+        registra en el canal de logs de la economía del propio servidor, que solo ve el equipo de la economía</td>
+        <td>Mientras el bot esté en el servidor (se borra con <code>/apagar_dados</code>, cuando el equipo reinicia tu
+        cuenta con <code>/economia resetar</code> o cuando el bot sale). La apuesta de una ronda se borra cuando
+        termina</td></tr>
+      <tr><td><strong>Bóveda global y ranking de la web</strong>: tu ID de Discord, el dinero guardado en la bóveda
+        global, cuánto dinero limpio todavía puedes guardar (calculado con las actividades de trabajo, crimen, robo y
+        servicio) y los tiempos de espera usados en ese cálculo. Si guardas dinero en la bóveda global, también tu
+        nombre visible de Discord, la dirección de tu foto de perfil, la fecha de creación de tu cuenta de Discord y si
+        elegiste aparecer como Anónimo</td>
+        <td>Armar el ranking global de la economía, que vale en todos los servidores, y mostrar los 100 primeros en la
+        página de inicio de la web de Asky (posición, nombre, foto, antigüedad de la cuenta y valor, <strong>sin el
+        ID</strong>). La fecha de creación de la cuenta también sirve para que las cuentas con menos de 7 días no
+        junten dinero limpio</td>
+        <td>Mientras uses la economía. Para salir del ranking de la web, retira todo de la bóveda global o elige
+        aparecer como Anónimo con <code>/banco</code>. Para borrarlo todo, pídelo por el contacto (sección 9)</td></tr>
       <tr><td><strong>Inicio de sesión en el panel de Asky</strong> (solo de quien entre al panel por el navegador): tu
         ID de Discord, nombre, foto de perfil y la lista de tus servidores (ID, nombre, icono, si eres el dueño y tus
         permisos en ellos), informados por Discord al iniciar sesión (alcances <code>identify</code> y
@@ -268,6 +290,12 @@
         usuario y tu XP pueden aparecer en el ranking global y en el anuncio de campeones de la temporada, que se
         publica en los servidores que usan el sistema. Para aparecer como Anónimo, usa
         <code>/nivel ranking-global aparecer:False</code>.</li>
+      <li><strong>Cualquier persona que visite la web de Asky</strong>: si guardas dinero en la bóveda global de la
+        economía y estás entre los 100 primeros, tu nombre visible, tu foto de perfil, la antigüedad de tu cuenta de
+        Discord y el valor guardado aparecen en el ranking de la página de inicio (sin tu ID). Para aparecer como
+        Anónimo, usa el botón de la bóveda global en <code>/banco</code>.</li>
+      <li><strong>El equipo de la economía del servidor</strong>: el canal de logs de la economía muestra lo que hace
+        cada miembro en el juego (ganancias, compras, apuestas, pagos), con la mención al miembro.</li>
     </ul>
     <p><strong>Valoraciones y sugerencias.</strong> Cuando usas <code>/avaliar</code> o <code>/sugerir</code>, lo que
     escribiste (nota, comentario o sugerencia) se envía a un canal privado del equipo en el servidor oficial de Ascend
@@ -285,6 +313,9 @@
         guarda sobre el servidor.</li>
       <li><strong>Quitar el bot:</strong> cuando el bot sale de un servidor, los datos de ese servidor se borran
         automáticamente.</li>
+      <li><strong>Economía:</strong> el equipo de la economía del servidor puede reiniciar tu cuenta con
+        <code>/economia resetar</code>. Para salir del ranking de la web, retira todo de la bóveda global o aparece
+        como Anónimo con <code>/banco</code>.</li>
       <li><strong>Vínculo con Roblox:</strong> usa <code>/desvincular</code> en cualquier momento. El vínculo se borra
         al instante, en todos los servidores.</li>
       <li><strong>Miembros:</strong> pide a la moderación del servidor que borre tus advertencias

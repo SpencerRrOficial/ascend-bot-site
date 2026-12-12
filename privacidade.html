@@ -60,7 +60,7 @@
   <div class="dentro voltar-inicio"><a href="./">← Voltar para o início do Asky</a></div>
   <main class="texto">
     <h1>Política de Privacidade</h1>
-    <p class="data">Última atualização: 10 de dezembro de 2026</p>
+    <p class="data">Última atualização: 12 de dezembro de 2026</p>
 
     <div class="resumo">
       <p><strong>Resumo:</strong> o Asky guarda só o necessário para funcionar em cada servidor
@@ -183,6 +183,27 @@
         <code>/convites ranking</code>)</td>
         <td>Enquanto o bot estiver no servidor (apagado com <code>/apagar_dados</code>, quando a staff zera o
         ranking ou quando o bot sai). O sistema pode ser desligado em <code>/estrutura sistemas</code></td></tr>
+      <tr><td><strong>Economia no servidor</strong> (só em servidores que montaram a economia): seu ID do Discord,
+        o ID do servidor, o dinheiro do jogo na carteira, no banco e investido, o cargo da carreira e os produtos
+        comprados na loja, os tempos de espera das atividades, se você está preso, para onde vão os prêmios das
+        apostas e contagens do jogo (trabalhos, crimes, roubos, apostas ganhas e perdidas, maior prêmio). Durante uma
+        rodada de aposta, o valor apostado e a opção escolhida</td>
+        <td>Fazer a economia funcionar (<code>/banco</code>, <code>/loja</code>, <code>/perfil economia</code>,
+        apostas) e montar o ranking do servidor (<code>/economia top</code>). O que acontece na economia também é
+        registrado no canal de logs da economia do próprio servidor, que só a equipe da economia vê</td>
+        <td>Enquanto o bot estiver no servidor (apagado com <code>/apagar_dados</code>, quando a equipe zera a sua
+        conta com <code>/economia resetar</code> ou quando o bot sai). A aposta de uma rodada é apagada quando ela
+        termina</td></tr>
+      <tr><td><strong>Cofre global e ranking do site</strong>: seu ID do Discord, o dinheiro guardado no cofre
+        global, quanto dinheiro limpo você ainda pode guardar (calculado com as atividades de trabalho, crime, roubo
+        e programa) e os tempos de espera usados nessa conta. Se você guardar dinheiro no cofre global, também o seu
+        nome de exibição do Discord, o endereço da sua foto de perfil, a data de criação da sua conta do Discord e se
+        você escolheu aparecer como Anônimo</td>
+        <td>Montar o ranking global da economia, que vale em todos os servidores, e mostrar os 100 primeiros na
+        página inicial do site do Asky (posição, nome, foto, idade da conta e valor, <strong>sem o ID</strong>). A
+        data de criação da conta também serve para que contas com menos de 7 dias não juntem dinheiro limpo</td>
+        <td>Enquanto você usar a economia. Para sair do ranking do site, saque tudo do cofre global ou escolha
+        aparecer como Anônimo pelo <code>/banco</code>. Para apagar tudo, peça pelo contato (seção 9)</td></tr>
       <tr><td><strong>Login no painel do Asky</strong> (só de quem entrar no painel pelo navegador): seu ID do
         Discord, nome, foto de perfil e a lista dos seus servidores (ID, nome, ícone, se você é dono e as suas
         permissões neles), informados pelo Discord no login (escopos <code>identify</code> e <code>guilds</code>)</td>
@@ -262,6 +283,12 @@
         nome de usuário e seu XP podem aparecer no ranking global e no anúncio de campeões da temporada, que é
         postado nos servidores que usam o sistema. Para aparecer como Anônimo, use
         <code>/nivel ranking-global aparecer:False</code>.</li>
+      <li><strong>Qualquer pessoa que visitar o site do Asky</strong>: se você guardar dinheiro no cofre global da
+        economia e estiver entre os 100 primeiros, seu nome de exibição, sua foto de perfil, a idade da sua conta do
+        Discord e o valor guardado aparecem no ranking da página inicial (sem o seu ID). Para aparecer como Anônimo,
+        use o botão do cofre global no <code>/banco</code>.</li>
+      <li><strong>Equipe da economia do servidor</strong>: o canal de logs da economia mostra o que cada membro
+        faz no jogo (ganhos, compras, apostas, pagamentos), com a menção ao membro.</li>
     </ul>
     <p><strong>Avaliações e sugestões.</strong> Quando você usa <code>/avaliar</code> ou <code>/sugerir</code>,
     o que você escreveu (nota, comentário ou sugestão) é enviado a um canal privado da equipe no servidor oficial
@@ -279,6 +306,9 @@
         guarda sobre o servidor.</li>
       <li><strong>Remover o bot:</strong> quando o bot é removido de um servidor, os dados daquele servidor são
         apagados automaticamente.</li>
+      <li><strong>Economia:</strong> a equipe da economia do servidor pode zerar a sua conta com
+        <code>/economia resetar</code>. Para sair do ranking do site, saque tudo do cofre global ou apareça como
+        Anônimo pelo <code>/banco</code>.</li>
       <li><strong>Vínculo com o Roblox:</strong> use <code>/desvincular</code> a qualquer momento. O vínculo é
         apagado na hora, em todos os servidores.</li>
       <li><strong>Membros:</strong> peça à moderação do servidor para apagar seus avisos

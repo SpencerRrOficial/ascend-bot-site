@@ -60,7 +60,7 @@
   <div class="dentro voltar-inicio"><a href="./">← Back to the Asky home page</a></div>
   <main class="texto">
     <h1>Privacy Policy</h1>
-    <p class="data">Last updated: December 10, 2026</p>
+    <p class="data">Last updated: December 12, 2026</p>
     <p class="data">This is a translation. If there is any difference, the <a href="/privacidade.html" lang="pt-BR">Portuguese version</a> is the official one.</p>
 
     <div class="resumo">
@@ -183,6 +183,26 @@
         <code>/convites ranking</code>)</td>
         <td>While the bot is in the server (deleted with <code>/apagar_dados</code>, when the staff resets the
         leaderboard or when the bot leaves). The system can be turned off in <code>/estrutura sistemas</code></td></tr>
+      <tr><td><strong>Economy in the server</strong> (only in servers that set up the economy): your Discord ID, the
+        server ID, the game money in your wallet, bank and investment, your career role and the products bought in the
+        shop, the activity cooldowns, whether you are in jail, where your bet prizes go and game counters (jobs, crimes,
+        robberies, bets won and lost, biggest prize). During a betting round, the amount bet and the option chosen</td>
+        <td>Run the economy (<code>/banco</code>, <code>/loja</code>, <code>/perfil economia</code>, bets) and build the
+        server ranking (<code>/economia top</code>). What happens in the economy is also recorded in the server's own
+        economy logs channel, which only the economy team can see</td>
+        <td>While the bot is in the server (deleted with <code>/apagar_dados</code>, when the team resets your account
+        with <code>/economia resetar</code> or when the bot leaves). A round's bet is deleted when the round ends</td></tr>
+      <tr><td><strong>Global vault and website ranking</strong>: your Discord ID, the money stored in the global vault,
+        how much clean money you can still store (calculated from work, crime, robbery and hustle activities) and the
+        cooldowns used in that calculation. If you store money in the global vault, also your Discord display name, the
+        address of your profile picture, the creation date of your Discord account and whether you chose to appear as
+        Anonymous</td>
+        <td>Build the global economy ranking, which counts across every server, and show the top 100 on the Asky
+        website's home page (position, name, picture, account age and amount, <strong>without the ID</strong>). The
+        account creation date also keeps accounts younger than 7 days from earning clean money</td>
+        <td>While you use the economy. To leave the website ranking, withdraw everything from the global vault or
+        choose to appear as Anonymous through <code>/banco</code>. To delete everything, ask through the contact
+        (section 9)</td></tr>
       <tr><td><strong>Asky dashboard login</strong> (only for people who log in to the dashboard in the browser): your
         Discord ID, name, profile picture and the list of your servers (ID, name, icon, whether you are the owner and
         your permissions in them), provided by Discord at login (<code>identify</code> and <code>guilds</code> scopes)</td>
@@ -258,6 +278,12 @@
       <li><strong>Members of other servers with Asky</strong>: if you take part in the level system, your username and
         XP may appear in the global leaderboard and in the season champions announcement, which is posted in the servers
         that use the system. To appear as Anonymous, use <code>/nivel ranking-global aparecer:False</code>.</li>
+      <li><strong>Anyone who visits the Asky website</strong>: if you store money in the economy's global vault and
+        are in the top 100, your display name, profile picture, Discord account age and stored amount appear in the
+        ranking on the home page (without your ID). To appear as Anonymous, use the global vault button in
+        <code>/banco</code>.</li>
+      <li><strong>The server's economy team</strong>: the economy logs channel shows what each member does in the game
+        (earnings, purchases, bets, payments), mentioning the member.</li>
     </ul>
     <p><strong>Reviews and suggestions.</strong> When you use <code>/avaliar</code> or <code>/sugerir</code>, what you
     wrote (rating, comment or suggestion) is sent to a private team channel in the official Ascend Studio server,
@@ -275,6 +301,9 @@
         about the server.</li>
       <li><strong>Removing the bot:</strong> when the bot is removed from a server, that server's data is deleted
         automatically.</li>
+      <li><strong>Economy:</strong> the server's economy team can reset your account with <code>/economia resetar</code>.
+        To leave the website ranking, withdraw everything from the global vault or appear as Anonymous through
+        <code>/banco</code>.</li>
       <li><strong>Roblox link:</strong> use <code>/desvincular</code> at any time. The link is deleted immediately, in
         every server.</li>
       <li><strong>Members:</strong> ask the server's moderators to delete your warnings (<code>/limpar_avisos</code>)
