@@ -129,6 +129,78 @@ const TX = TEXTOS_SITE[LINGUA_SITE] || TEXTOS_SITE.pt;
   }
 })();
 
+// Vitrine da página inicial: exemplos de mensagens de todos os sistemas do Asky.
+// - Balões do topo: cada lado troca de exemplo sozinho (um lado de cada vez).
+// - "O Asky em ação": lista de sistemas + janela parecida com o Discord; passa sozinha até a pessoa
+//   clicar em um sistema. Quem prefere menos movimento no sistema não vê nada trocando sozinho.
+(function () {
+  const calmo = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const baloes = Array.from(document.querySelectorAll("[data-balao]"));
+  if (baloes.length && !calmo) {
+    let vez = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      const balao = baloes[vez % baloes.length];
+      vez += 1;
+      const cartoes = Array.from(balao.children);
+      if (cartoes.length < 2) return;
+      const atual = cartoes.findIndex((c) => c.classList.contains("ativo"));
+      cartoes[atual < 0 ? 0 : atual].classList.remove("ativo");
+      cartoes[(atual + 1) % cartoes.length].classList.add("ativo");
+    }, 2600);
+  }
+
+  const vitrine = document.querySelector("[data-vitrine]");
+  if (!vitrine) return;
+  const abas = Array.from(vitrine.querySelectorAll("[data-exemplo]"));
+  const lista = vitrine.querySelector(".vitrine-abas");
+  let indice = 0;
+  let parado = calmo;
+  let visivel = false;
+
+  function mostrar(i, foco) {
+    indice = (i + abas.length) % abas.length;
+    abas.forEach((aba, n) => {
+      const ativa = n === indice;
+      aba.setAttribute("aria-selected", ativa ? "true" : "false");
+      aba.tabIndex = ativa ? 0 : -1;
+      const painel = document.getElementById(aba.getAttribute("aria-controls"));
+      if (painel) painel.hidden = !ativa;
+    });
+    const aba = abas[indice];
+    if (foco) aba.focus();
+    // no celular a lista é uma fileira com rolagem: deixa a aba escolhida à vista (sem rolar a página)
+    if (lista && lista.scrollWidth > lista.clientWidth) {
+      lista.scrollTo({ left: aba.offsetLeft - (lista.clientWidth - aba.offsetWidth) / 2, behavior: calmo ? "auto" : "smooth" });
+    }
+  }
+
+  abas.forEach((aba, n) => {
+    aba.tabIndex = n === 0 ? 0 : -1;
+    aba.addEventListener("click", () => { parado = true; mostrar(n); });
+    aba.addEventListener("keydown", (ev) => {
+      const passo = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key];
+      if (passo) { ev.preventDefault(); parado = true; mostrar(indice + passo, true); }
+      else if (ev.key === "Home") { ev.preventDefault(); parado = true; mostrar(0, true); }
+      else if (ev.key === "End") { ev.preventDefault(); parado = true; mostrar(abas.length - 1, true); }
+    });
+  });
+
+  let emCima = false;
+  vitrine.addEventListener("mouseenter", () => { emCima = true; });
+  vitrine.addEventListener("mouseleave", () => { emCima = false; });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((itens) => { visivel = itens.some((i) => i.isIntersecting); }, { threshold: 0.35 })
+      .observe(vitrine);
+  } else {
+    visivel = true;
+  }
+  setInterval(() => {
+    if (!parado && visivel && !emCima && !document.hidden) mostrar(indice + 1);
+  }, 4500);
+})();
+
 // Música de fundo: trilha ambiente criada aqui mesmo pelo navegador (sem arquivo de áudio).
 // Começa desligada; só toca depois que a pessoa liga no botão, e o site lembra a escolha.
 (function () {

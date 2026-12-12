@@ -121,8 +121,65 @@ img { max-width: 100%; }
 .cartao-discord .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .cartao-discord .grade div { font-size: 0.72rem; color: #b5bac1; }
 .cartao-discord .grade div strong { display: block; color: #f2f3f5; font-size: 0.78rem; }
-.cartao-discord.um { top: 6px; left: -10px; animation: flutuar 7s ease-in-out infinite 0.5s; }
-.cartao-discord.dois { bottom: 0; right: -10px; animation: flutuar 8s ease-in-out infinite 1s; }
+/* balões do topo: cada lado tem vários exemplos empilhados; só o .ativo aparece (o site.js troca) */
+.balao { position: absolute; width: 260px; }
+.balao.um { top: 6px; left: -10px; animation: flutuar 7s ease-in-out infinite 0.5s; }
+.balao.dois { bottom: 0; right: -10px; animation: flutuar 8s ease-in-out infinite 1s; }
+.balao .cartao-discord { left: 0; width: 100%; opacity: 0; visibility: hidden; transform: translateY(10px) scale(0.98);
+  transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s linear 0.5s; }
+.balao.um .cartao-discord { top: 0; }
+.balao.dois .cartao-discord { bottom: 0; }
+.balao .cartao-discord.ativo { opacity: 1; visibility: visible; transform: none; transition: opacity 0.5s ease, transform 0.5s ease; }
+.cartao-discord p { margin: 0; font-size: 0.78rem; line-height: 1.45; color: #dbdee1; }
+.cartao-discord .mencao, .dc-embed .mencao { color: #c9cdfb; background: rgba(88, 101, 242, 0.3); border-radius: 3px; padding: 0 2px; }
+.cor-ouro { border-left-color: var(--ouro) !important; } .cor-verde { border-left-color: #2ecc8f !important; }
+.cor-vermelho { border-left-color: #f0474f !important; } .cor-azul { border-left-color: #5b7cfa !important; }
+.cor-rosa { border-left-color: #ff5c8a !important; } .cor-roxo { border-left-color: #a974ff !important; }
+.cor-cinza { border-left-color: #8a8f98 !important; }
+
+/* ---------------------------------------------------------- vitrine "O Asky em ação" */
+.vitrine { max-width: 860px; margin: 0 auto; }
+.vitrine-abas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 22px; }
+.vitrine-abas button {
+  display: inline-flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap;
+  background: var(--cartao); border: 1px solid var(--borda); color: var(--suave); font: inherit; font-size: 0.88rem;
+  padding: 6px 14px; border-radius: 999px; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.vitrine-abas button:hover { color: var(--texto); border-color: #3a3a46; }
+.vitrine-abas button[aria-selected="true"] { background: rgba(232, 190, 74, 0.12); border-color: var(--ouro); color: var(--ouro2); }
+.vitrine-abas button:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+.vitrine-abas .selo-pro { margin-left: 2px; }
+.dc-janela {
+  position: relative; background: #313338; border-radius: var(--raio); border: 1px solid #1e1f22;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); overflow: hidden; min-height: 300px; color: #dbdee1;
+}
+.dc-exemplo { position: absolute; top: 12px; right: 14px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px;
+  text-transform: uppercase; color: #949ba4; background: #1e1f22; padding: 2px 8px; border-radius: 999px; }
+.dc-topo { padding: 12px 18px; border-bottom: 1px solid #1e1f22; font-weight: 600; color: #f2f3f5; font-size: 0.95rem; }
+.dc-topo span { color: #80848e; margin-right: 4px; font-size: 1.1rem; }
+.dc-painel { animation: dc-entrar 0.35s ease; }
+@keyframes dc-entrar { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.dc-mensagem { display: flex; gap: 14px; padding: 18px; }
+.dc-avatar { width: 42px; height: 42px; border-radius: 50%; background: #000; flex: none; }
+.dc-corpo { min-width: 0; flex: 1; }
+.dc-nome { font-weight: 600; color: #f2f3f5; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dc-app { background: #5865f2; color: #fff; font-size: 0.62rem; font-weight: 700; padding: 1px 5px; border-radius: 4px; }
+.dc-hora { color: #949ba4; font-size: 0.74rem; font-weight: 400; }
+.dc-embed {
+  margin-top: 6px; max-width: 520px; background: #2b2d31; border-left: 4px solid var(--ouro); border-radius: 4px;
+  padding: 12px 16px 14px; font-size: 0.9rem;
+}
+.dc-autor { font-size: 0.78rem; font-weight: 600; color: #f2f3f5; margin-bottom: 4px; }
+.dc-titulo { font-weight: 700; color: #f2f3f5; font-size: 1rem; margin-bottom: 4px; }
+.dc-texto { color: #dbdee1; line-height: 1.5; }
+.dc-texto strong, .dc-titulo strong { color: #f2f3f5; }
+.dc-campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; margin-top: 10px; }
+.dc-campos strong { display: block; color: #f2f3f5; font-size: 0.82rem; }
+.dc-campos span { font-size: 0.84rem; color: #dbdee1; }
+.dc-botoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.dc-botoes span { background: #4e5058; color: #fff; font-size: 0.85rem; font-weight: 500; padding: 6px 14px; border-radius: 4px; }
+.vitrine-chamada { margin-top: 34px; display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; text-align: center; }
+.vitrine-chamada p { margin: 0; font-size: 1.1rem; color: var(--texto); font-weight: 600; }
 
 .faixa-numeros { border-bottom: 1px solid var(--borda); background: var(--fundo2); }
 .faixa-numeros .dentro {
@@ -252,8 +309,11 @@ main.texto .versao h2 { margin: 4px 0 10px; color: var(--texto); font-size: 1.15
   .heroi .botoes, .confianca { justify-content: center; }
   .palco { min-height: 340px; }
   .mascote { width: 200px; height: 200px; }
-  .cartao-discord { width: 220px; }
-  .cartao-discord.um { left: 0; } .cartao-discord.dois { right: 0; }
+  .balao { width: 220px; }
+  .balao.um { left: 0; } .balao.dois { right: 0; }
+  .vitrine-abas { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+  .vitrine-abas button { flex: none; }
+  .dc-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .passos, .destaques { grid-template-columns: 1fr; gap: 26px; }
   .planos { grid-template-columns: 1fr; }
   .faixa-numeros .dentro { grid-template-columns: repeat(2, 1fr); }
