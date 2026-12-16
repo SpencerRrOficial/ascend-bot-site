@@ -597,3 +597,58 @@ const TX = TEXTOS_SITE[LINGUA_SITE] || TEXTOS_SITE.pt;
     mostrar(Array.isArray(d.jogadores) ? d.jogadores.slice(0, 100) : []);
   }).catch(() => { vazio.hidden = false; });
 })();
+
+// Cursor do Asky: rastro de faíscas ao mover o mouse e explosão de estrelas no clique.
+// Só em computador (mouse) e só se a pessoa não pediu menos movimento no sistema.
+(() => {
+  if (!window.matchMedia || !matchMedia("(pointer: fine)").matches) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const CORES = ["#f7da82", "#e8be4a", "#ffffff", "#a17bff", "#2fc8e8", "#ff6eb0"];
+  const MAXIMO = 60;
+  let vivas = 0, ultima = 0, ultimoX = 0, ultimoY = 0, cor = 0;
+
+  function faisca(x, y, dx, dy, tamanho, duracao, estrela) {
+    if (vivas >= MAXIMO) return;
+    const f = document.createElement("span");
+    f.className = estrela ? "faisca estrela" : "faisca";
+    f.setAttribute("aria-hidden", "true");
+    const c = CORES[cor++ % CORES.length];
+    f.style.left = x + "px";
+    f.style.top = y + "px";
+    f.style.width = f.style.height = tamanho + "px";
+    f.style.setProperty("--cor", c);
+    f.style.setProperty("--dx", dx + "px");
+    f.style.setProperty("--dy", dy + "px");
+    f.style.animationDuration = duracao + "ms";
+    vivas++;
+    f.addEventListener("animationend", () => { f.remove(); vivas--; }, { once: true });
+    document.body.appendChild(f);
+  }
+
+  document.addEventListener("pointermove", (ev) => {
+    if (ev.pointerType !== "mouse") return;
+    const agora = performance.now();
+    const dist = Math.hypot(ev.clientX - ultimoX, ev.clientY - ultimoY);
+    if (agora - ultima < 28 || dist < 6) return;
+    ultima = agora; ultimoX = ev.clientX; ultimoY = ev.clientY;
+    faisca(ev.clientX, ev.clientY, (Math.random() - 0.5) * 30, 12 + Math.random() * 22,
+      3 + Math.random() * 5, 600 + Math.random() * 400, Math.random() < 0.35);
+  }, { passive: true });
+
+  document.addEventListener("pointerdown", (ev) => {
+    if (ev.pointerType !== "mouse") return;
+    const n = 12;
+    for (let i = 0; i < n; i++) {
+      const ang = (Math.PI * 2 * i) / n + Math.random() * 0.3;
+      const raio = 38 + Math.random() * 28;
+      faisca(ev.clientX, ev.clientY, Math.cos(ang) * raio, Math.sin(ang) * raio, 6 + Math.random() * 6, 650, i % 2 === 0);
+    }
+    const onda = document.createElement("span");
+    onda.className = "onda-clique";
+    onda.setAttribute("aria-hidden", "true");
+    onda.style.left = ev.clientX + "px";
+    onda.style.top = ev.clientY + "px";
+    onda.addEventListener("animationend", () => onda.remove(), { once: true });
+    document.body.appendChild(onda);
+  }, { passive: true });
+})();
