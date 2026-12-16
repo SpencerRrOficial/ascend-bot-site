@@ -598,91 +598,12 @@ const TX = TEXTOS_SITE[LINGUA_SITE] || TEXTOS_SITE.pt;
   }).catch(() => { vazio.hidden = false; });
 })();
 
-// Cursor do Asky: rastro cósmico (cauda de cometa + poeira de estrelas) e explosão de estrelas no clique.
-// Leve: os brilhos são desenhados uma vez só (carimbos) e só copiados a cada quadro; nada roda com o mouse parado.
-// Só em computador (mouse) e só se a pessoa não pediu menos movimento no sistema.
+// Cursor do Asky: o desenho fica no CSS; aqui só a onda dourada no clique (leve: um elemento que some sozinho).
 (() => {
   if (!window.matchMedia || !matchMedia("(pointer: fine)").matches) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const tela = document.createElement("canvas");
-  tela.className = "rastro-cosmico";
-  tela.setAttribute("aria-hidden", "true");
-  document.body.appendChild(tela);
-  const ctx = tela.getContext("2d");
-  if (!ctx) return;
-  const CORES = [[247, 218, 130], [232, 190, 74], [255, 255, 255], [161, 123, 255], [47, 200, 232], [255, 110, 176]];
-  const CAUDA_MS = 380, MAX_POEIRA = 110, TAM = 32;
-
-  // carimbos: um brilho redondo e uma estrela de quatro pontas para cada cor
-  function carimbo(cor, estrela) {
-    const c = document.createElement("canvas");
-    c.width = c.height = TAM;
-    const g = c.getContext("2d");
-    const [r, gr, b] = cor;
-    const luz = g.createRadialGradient(TAM / 2, TAM / 2, 0, TAM / 2, TAM / 2, TAM / 2);
-    luz.addColorStop(0, `rgba(255,255,255,1)`);
-    luz.addColorStop(0.18, `rgba(${r},${gr},${b},0.95)`);
-    luz.addColorStop(0.45, `rgba(${r},${gr},${b},0.25)`);
-    luz.addColorStop(1, `rgba(${r},${gr},${b},0)`);
-    g.fillStyle = luz;
-    if (estrela) {
-      const m = TAM / 2, q = TAM * 0.06;
-      g.beginPath();
-      g.moveTo(m, 0); g.quadraticCurveTo(m + q, m - q, TAM, m); g.quadraticCurveTo(m + q, m + q, m, TAM);
-      g.quadraticCurveTo(m - q, m + q, 0, m); g.quadraticCurveTo(m - q, m - q, m, 0);
-      g.fill();
-      g.globalAlpha = 0.6;
-      g.beginPath(); g.arc(m, m, TAM * 0.22, 0, Math.PI * 2); g.fill();
-    } else {
-      g.fillRect(0, 0, TAM, TAM);
-    }
-    return c;
-  }
-  const BRILHOS = CORES.map((c) => carimbo(c, false));
-  const ESTRELAS = CORES.map((c) => carimbo(c, true));
-
-  const pontos = [], poeira = [];
-  let W = 0, H = 0, rodando = false;
-  function medir() {
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    W = innerWidth; H = innerHeight;
-    tela.width = Math.round(W * dpr); tela.height = Math.round(H * dpr);
-    tela.style.width = W + "px"; tela.style.height = H + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  medir();
-  addEventListener("resize", medir, { passive: true });
-
-  function grao(x, y, vx, vy, tam, vida, estrela) {
-    if (poeira.length >= MAX_POEIRA) poeira.shift();
-    const n = (Math.random() * CORES.length) | 0;
-    poeira.push({ x, y, vx, vy, tam, vida: 0, max: vida, img: estrela ? ESTRELAS[n] : BRILHOS[n], fase: Math.random() * 6 });
-  }
-  function iniciar() { if (!rodando) { rodando = true; antes = performance.now(); requestAnimationFrame(quadro); } }
-
-  let ultimoGrao = 0;
-  document.addEventListener("pointermove", (ev) => {
-    if (ev.pointerType !== "mouse") return;
-    const agora = performance.now();
-    pontos.push({ x: ev.clientX, y: ev.clientY, t: agora });
-    if (pontos.length > 40) pontos.shift();
-    if (agora - ultimoGrao > 30) {
-      ultimoGrao = agora;
-      grao(ev.clientX + (Math.random() - 0.5) * 8, ev.clientY + (Math.random() - 0.5) * 8,
-        (Math.random() - 0.5) * 0.5, 0.15 + Math.random() * 0.35, 5 + Math.random() * 9,
-        650 + Math.random() * 750, Math.random() < 0.35);
-    }
-    iniciar();
-  }, { passive: true });
-
   document.addEventListener("pointerdown", (ev) => {
     if (ev.pointerType !== "mouse") return;
-    for (let i = 0; i < 22; i++) {
-      const ang = (Math.PI * 2 * i) / 22 + Math.random() * 0.25;
-      const vel = 1.6 + Math.random() * 3.2;
-      grao(ev.clientX, ev.clientY, Math.cos(ang) * vel, Math.sin(ang) * vel, 9 + Math.random() * 12,
-        600 + Math.random() * 450, i % 3 === 0);
-    }
     const onda = document.createElement("span");
     onda.className = "onda-clique";
     onda.setAttribute("aria-hidden", "true");
@@ -690,53 +611,5 @@ const TX = TEXTOS_SITE[LINGUA_SITE] || TEXTOS_SITE.pt;
     onda.style.top = ev.clientY + "px";
     onda.addEventListener("animationend", () => onda.remove(), { once: true });
     document.body.appendChild(onda);
-    iniciar();
   }, { passive: true });
-
-  let antes = 0;
-  function quadro(agora) {
-    const passo = Math.min(3, (agora - antes) / 16.7);
-    antes = agora;
-    ctx.clearRect(0, 0, W, H);
-    while (pontos.length && agora - pontos[0].t > CAUDA_MS) pontos.shift();
-    ctx.globalCompositeOperation = "lighter";
-
-    // cauda de cometa: grossa e dourada na ponta, fina e roxa no fim (duas passadas: brilho largo e núcleo claro)
-    if (pontos.length > 1) {
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      const total = pontos.length - 1;
-      for (let i = 1; i <= total; i++) {
-        const a = pontos[i - 1], b = pontos[i];
-        const k = i / total;
-        const forca = k * Math.max(0, 1 - (agora - b.t) / CAUDA_MS);
-        if (forca < 0.02) continue;
-        const r = (161 + 86 * k) | 0, g = (123 + 95 * k) | 0, bl = (255 - 125 * k) | 0;
-        ctx.strokeStyle = `rgba(${r},${g},${bl},${0.34 * forca})`;
-        ctx.lineWidth = 6 + 16 * forca;
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        ctx.strokeStyle = `rgba(255,246,220,${0.75 * forca})`;
-        ctx.lineWidth = 1 + 3 * forca;
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      }
-    }
-
-    // poeira de estrelas (só copia os carimbos)
-    for (let i = poeira.length - 1; i >= 0; i--) {
-      const p = poeira[i];
-      p.vida += 16.7 * passo;
-      if (p.vida >= p.max) { poeira.splice(i, 1); continue; }
-      p.x += p.vx * passo; p.y += p.vy * passo;
-      p.vx *= 0.95; p.vy = p.vy * 0.95 + 0.012 * passo;
-      const resto = 1 - p.vida / p.max;
-      ctx.globalAlpha = resto * (0.55 + 0.45 * Math.sin(p.fase + p.vida / 70));
-      const t = p.tam * (0.55 + 0.45 * resto);
-      ctx.drawImage(p.img, p.x - t / 2, p.y - t / 2, t, t);
-    }
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-over";
-
-    if (pontos.length || poeira.length) requestAnimationFrame(quadro);
-    else { rodando = false; ctx.clearRect(0, 0, W, H); }
-  }
 })();
