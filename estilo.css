@@ -47,7 +47,7 @@ body {
 }
 /* o céu: estrelas + nebulosas, fixos atrás de tudo */
 body::before {
-  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; will-change: transform; transform: translateZ(0);
   background:
     var(--estrelas),
     radial-gradient(700px 500px at 85% 10%, rgba(232, 190, 74, 0.10), transparent 70%),
@@ -57,7 +57,7 @@ body::before {
 }
 /* brilhos que piscam por cima das estrelas */
 body::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: opacity;
   background:
     var(--brilho) 12% 18% / 12px no-repeat, var(--brilho-ouro) 84% 26% / 14px no-repeat, var(--brilho) 62% 72% / 10px no-repeat,
     var(--brilho) 30% 86% / 9px no-repeat, var(--brilho-ouro) 94% 82% / 11px no-repeat, var(--brilho) 48% 8% / 8px no-repeat,
@@ -76,8 +76,7 @@ img { max-width: 100%; }
 /* ---------------------------------------------------------- cabeçalho */
 .cabecalho {
   position: sticky; top: 0; z-index: 50;
-  background: rgba(6, 6, 10, 0.72);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  background: rgba(6, 6, 10, 0.9);
 }
 .cabecalho::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
   background: linear-gradient(90deg, transparent, rgba(232, 190, 74, 0.55), rgba(161, 123, 255, 0.4), transparent); }
@@ -114,11 +113,11 @@ img { max-width: 100%; }
   box-shadow: 0 0 0 1px rgba(247, 218, 130, 0.6), 0 8px 30px rgba(232, 190, 74, 0.35);
 }
 .botao.ouro::after { /* reflexo que passa pelo botão */
-  content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+  content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: 0; pointer-events: none;
   background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.7), transparent);
-  transform: skewX(-20deg); animation: reflexo 4.5s ease-in-out infinite;
+  transform: translateX(-160%) skewX(-20deg); animation: reflexo 4.5s ease-in-out infinite; will-change: transform;
 }
-@keyframes reflexo { 0%, 60% { left: -60%; } 85%, 100% { left: 130%; } }
+@keyframes reflexo { 0%, 60% { transform: translateX(-160%) skewX(-20deg); } 85%, 100% { transform: translateX(330%) skewX(-20deg); } }
 .botao.ouro:hover { color: #000; box-shadow: 0 0 0 1px var(--ouro2), 0 10px 40px rgba(232, 190, 74, 0.55); }
 .botao.grande { padding: 14px 28px; font-size: 1.03rem; }
 .botao.pequeno { padding: 7px 15px; font-size: 0.88rem; }
@@ -145,7 +144,7 @@ img { max-width: 100%; }
 .centro .intro { margin-left: auto; margin-right: auto; }
 .dourado {
   background: linear-gradient(100deg, #f7da82 0%, #e8be4a 30%, #fff1b8 50%, #e8be4a 70%, #c8901c 100%); background-size: 220% auto;
-  -webkit-background-clip: text; background-clip: text; color: transparent; animation: brilho-ouro 6s linear infinite;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
 /* moldura com borda em degradê e cantos dourados (usada nos cartões) */
@@ -168,7 +167,7 @@ img { max-width: 100%; }
 .heroi::before, .heroi::after { /* estrelas cadentes */
   content: ""; position: absolute; top: 0; left: 0; width: 180px; height: 2px; pointer-events: none; border-radius: 2px;
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(247, 218, 130, 0.5) 30%, transparent);
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8)); opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8)); opacity: 0; will-change: transform, opacity;
   animation: cadente 9s linear infinite 2s;
 }
 .heroi::after { animation-delay: 6.5s; animation-duration: 11s; }
@@ -198,7 +197,7 @@ img { max-width: 100%; }
 /* o Asky no centro de um sistema solar: duas órbitas com planetinhas girando */
 .palco { position: relative; display: flex; justify-content: center; align-items: center; min-height: 450px; }
 .palco::before, .palco::after {
-  content: ""; position: absolute; border-radius: 50%; pointer-events: none; top: 50%; left: 50%;
+  content: ""; position: absolute; border-radius: 50%; pointer-events: none; top: 50%; left: 50%; will-change: transform;
 }
 .palco::before {
   width: 360px; height: 360px; margin: -180px 0 0 -180px;
@@ -221,7 +220,7 @@ img { max-width: 100%; }
   position: relative; z-index: 1;
   width: 250px; height: 250px; border-radius: 50%; border: 3px solid var(--ouro); background: #000; object-fit: cover;
   box-shadow: 0 0 0 8px rgba(232, 190, 74, 0.08), 0 0 0 9px rgba(232, 190, 74, 0.3), 0 0 90px rgba(232, 190, 74, 0.5);
-  animation: flutuar 6s ease-in-out infinite;
+  animation: flutuar 6s ease-in-out infinite; will-change: transform;
 }
 .cartao-discord {
   position: absolute; width: 260px; background: #2b2d31; border-radius: 10px; border-left: 4px solid var(--ouro);
@@ -273,10 +272,9 @@ img { max-width: 100%; }
   position: relative; background: #313338; border-radius: var(--raio); border: 2px solid transparent;
   background:
     linear-gradient(#313338, #313338) padding-box,
-    conic-gradient(from var(--giro), rgba(232, 190, 74, 0.9), rgba(161, 123, 255, 0.5), rgba(255, 255, 255, 0.05), rgba(47, 200, 232, 0.5), rgba(232, 190, 74, 0.9)) border-box;
+    conic-gradient(from 200deg, rgba(232, 190, 74, 0.9), rgba(161, 123, 255, 0.5), rgba(255, 255, 255, 0.05), rgba(47, 200, 232, 0.5), rgba(232, 190, 74, 0.9)) border-box;
   box-shadow: 0 0 60px rgba(232, 190, 74, 0.12), 0 30px 80px rgba(0, 0, 0, 0.6);
   overflow: hidden; min-height: 300px; color: #dbdee1;
-  animation: girar-borda 8s linear infinite;
 }
 @keyframes girar-borda { to { --giro: 360deg; } }
 .dc-exemplo { position: absolute; top: 12px; right: 14px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px;
@@ -433,8 +431,7 @@ img { max-width: 100%; }
     radial-gradient(500px 260px at 20% 0%, rgba(161, 123, 255, 0.35), transparent 70%) padding-box,
     radial-gradient(520px 280px at 85% 100%, rgba(232, 190, 74, 0.32), transparent 70%) padding-box,
     linear-gradient(#0b0b12, #0b0b12) padding-box,
-    conic-gradient(from var(--giro), var(--ouro2), transparent 25%, var(--c4) 50%, transparent 75%, var(--ouro2)) border-box;
-  animation: girar-borda 10s linear infinite;
+    conic-gradient(from 210deg, var(--ouro2), transparent 25%, var(--c4) 50%, transparent 75%, var(--ouro2)) border-box;
 }
 .chamada::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: var(--estrelas); background-size: var(--estrelas-tam); opacity: 0.8; }
