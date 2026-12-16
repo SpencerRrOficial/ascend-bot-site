@@ -598,77 +598,59 @@ const TX = TEXTOS_SITE[LINGUA_SITE] || TEXTOS_SITE.pt;
   }).catch(() => { vazio.hidden = false; });
 })();
 
-// Cursor do Asky: aura dourada que segue o mouse, rastro de faíscas e explosão de estrelas no clique.
+// Cursor do Asky: rastro cósmico (cauda de cometa + poeira de estrelas) e explosão de estrelas no clique.
 // Só em computador (mouse) e só se a pessoa não pediu menos movimento no sistema.
 (() => {
   if (!window.matchMedia || !matchMedia("(pointer: fine)").matches) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const CORES = ["#f7da82", "#e8be4a", "#ffffff", "#a17bff", "#2fc8e8", "#ff6eb0"];
-  const CLICAVEL = "a, button, summary, label, select, [role='tab'], .botao, input[type='checkbox']";
-  const MAXIMO = 70;
-  let vivas = 0, ultima = 0, ultimoX = -100, ultimoY = -100, cor = 0;
+  const tela = document.createElement("canvas");
+  tela.className = "rastro-cosmico";
+  tela.setAttribute("aria-hidden", "true");
+  document.body.appendChild(tela);
+  const ctx = tela.getContext("2d");
+  if (!ctx) return;
+  const CORES = [[247, 218, 130], [232, 190, 74], [255, 255, 255], [161, 123, 255], [47, 200, 232], [255, 110, 176]];
+  const CAUDA_MS = 420, MAX_POEIRA = 240;
+  const pontos = [], poeira = [];
+  let W = 0, H = 0, rodando = false;
 
-  // aura: anda atrás do cursor com um pouco de atraso
-  const aura = document.createElement("span");
-  aura.className = "aura-cursor";
-  aura.setAttribute("aria-hidden", "true");
-  document.body.appendChild(aura);
-  let alvoX = -100, alvoY = -100, x = -100, y = -100, andando = false;
-  function mover() {
-    x += (alvoX - x) * 0.2;
-    y += (alvoY - y) * 0.2;
-    aura.style.setProperty("--x", x.toFixed(1) + "px");
-    aura.style.setProperty("--y", y.toFixed(1) + "px");
-    if (Math.abs(alvoX - x) > 0.3 || Math.abs(alvoY - y) > 0.3) requestAnimationFrame(mover);
-    else andando = false;
+  function medir() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    tela.width = Math.round(W * dpr); tela.height = Math.round(H * dpr);
+    tela.style.width = W + "px"; tela.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  function seguir(px, py) {
-    alvoX = px; alvoY = py;
-    if (x < -50) { x = px; y = py; }
-    if (!andando) { andando = true; requestAnimationFrame(mover); }
-  }
+  medir();
+  addEventListener("resize", medir);
 
-  function faisca(fx, fy, dx, dy, tamanho, duracao, estrela) {
-    if (vivas >= MAXIMO) return;
-    const f = document.createElement("span");
-    f.className = estrela ? "faisca estrela" : "faisca";
-    f.setAttribute("aria-hidden", "true");
-    f.style.left = fx + "px";
-    f.style.top = fy + "px";
-    f.style.width = f.style.height = tamanho + "px";
-    f.style.setProperty("--cor", CORES[cor++ % CORES.length]);
-    f.style.setProperty("--dx", dx + "px");
-    f.style.setProperty("--dy", dy + "px");
-    f.style.animationDuration = duracao + "ms";
-    vivas++;
-    f.addEventListener("animationend", () => { f.remove(); vivas--; }, { once: true });
-    document.body.appendChild(f);
+  function grao(x, y, vx, vy, tam, vida, estrela) {
+    if (poeira.length >= MAX_POEIRA) poeira.shift();
+    poeira.push({ x, y, vx, vy, tam, vida: 0, max: vida, estrela, cor: CORES[(Math.random() * CORES.length) | 0], fase: Math.random() * 6 });
   }
+  function iniciar() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }
 
   document.addEventListener("pointermove", (ev) => {
     if (ev.pointerType !== "mouse") return;
-    aura.classList.add("visivel");
-    seguir(ev.clientX, ev.clientY);
-    const sobre = ev.target instanceof Element && ev.target.closest(CLICAVEL);
-    aura.classList.toggle("sobre", !!sobre);
     const agora = performance.now();
-    const dist = Math.hypot(ev.clientX - ultimoX, ev.clientY - ultimoY);
-    if (agora - ultima < 24 || dist < 5) return;
-    ultima = agora; ultimoX = ev.clientX; ultimoY = ev.clientY;
-    faisca(ev.clientX, ev.clientY, (Math.random() - 0.5) * 30, 12 + Math.random() * 24,
-      3 + Math.random() * 5, 600 + Math.random() * 450, Math.random() < 0.4);
+    pontos.push({ x: ev.clientX, y: ev.clientY, t: agora });
+    if (pontos.length > 60) pontos.shift();
+    const n = Math.random() < 0.55 ? 2 : 1;
+    for (let i = 0; i < n; i++) {
+      grao(ev.clientX + (Math.random() - 0.5) * 8, ev.clientY + (Math.random() - 0.5) * 8,
+        (Math.random() - 0.5) * 0.5, 0.12 + Math.random() * 0.35, 0.8 + Math.random() * 2.4,
+        700 + Math.random() * 900, Math.random() < 0.28);
+    }
+    iniciar();
   }, { passive: true });
 
   document.addEventListener("pointerdown", (ev) => {
     if (ev.pointerType !== "mouse") return;
-    aura.classList.remove("clique");
-    void aura.offsetWidth;  // reinicia a animação do clique
-    aura.classList.add("clique");
-    const n = 14;
-    for (let i = 0; i < n; i++) {
-      const ang = (Math.PI * 2 * i) / n + Math.random() * 0.3;
-      const raio = 40 + Math.random() * 34;
-      faisca(ev.clientX, ev.clientY, Math.cos(ang) * raio, Math.sin(ang) * raio, 6 + Math.random() * 6, 700, i % 2 === 0);
+    for (let i = 0; i < 26; i++) {
+      const ang = (Math.PI * 2 * i) / 26 + Math.random() * 0.25;
+      const vel = 1.6 + Math.random() * 3.4;
+      grao(ev.clientX, ev.clientY, Math.cos(ang) * vel, Math.sin(ang) * vel, 1.5 + Math.random() * 3,
+        650 + Math.random() * 500, i % 3 === 0);
     }
     const onda = document.createElement("span");
     onda.className = "onda-clique";
@@ -677,8 +659,68 @@ const TX = TEXTOS_SITE[LINGUA_SITE] || TEXTOS_SITE.pt;
     onda.style.top = ev.clientY + "px";
     onda.addEventListener("animationend", () => onda.remove(), { once: true });
     document.body.appendChild(onda);
+    iniciar();
   }, { passive: true });
 
-  document.addEventListener("mouseleave", () => aura.classList.remove("visivel"));
-  document.addEventListener("mouseenter", () => aura.classList.add("visivel"));
+  function estrela(x, y, r) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x + r * 0.12, y - r * 0.12, x + r, y);
+    ctx.quadraticCurveTo(x + r * 0.12, y + r * 0.12, x, y + r);
+    ctx.quadraticCurveTo(x - r * 0.12, y + r * 0.12, x - r, y);
+    ctx.quadraticCurveTo(x - r * 0.12, y - r * 0.12, x, y - r);
+    ctx.fill();
+  }
+
+  let antes = performance.now();
+  function quadro(agora) {
+    const passo = Math.min(3, (agora - antes) / 16.7);
+    antes = agora;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+    while (pontos.length && agora - pontos[0].t > CAUDA_MS) pontos.shift();
+
+    // cauda de cometa: grossa e dourada na ponta, fina e roxa/azul no fim
+    if (pontos.length > 1) {
+      ctx.lineCap = "round";
+      for (let i = 1; i < pontos.length; i++) {
+        const a = pontos[i - 1], b = pontos[i];
+        const k = i / (pontos.length - 1);
+        const vida = Math.max(0, 1 - (agora - b.t) / CAUDA_MS);
+        const forca = k * vida;
+        if (forca <= 0.01) continue;
+        const r = Math.round(161 + (247 - 161) * k), g = Math.round(123 + (218 - 123) * k), bl = Math.round(255 + (130 - 255) * k);
+        ctx.shadowBlur = 16; ctx.shadowColor = `rgba(${r},${g},${bl},${0.8 * forca})`;
+        ctx.strokeStyle = `rgba(${r},${g},${bl},${0.5 * forca})`;
+        ctx.lineWidth = 2 + 10 * forca;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = `rgba(255,250,230,${0.7 * forca})`;
+        ctx.lineWidth = 1 + 2.5 * forca;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+
+    // poeira de estrelas
+    for (let i = poeira.length - 1; i >= 0; i--) {
+      const p = poeira[i];
+      p.vida += 16.7 * passo;
+      if (p.vida >= p.max) { poeira.splice(i, 1); continue; }
+      p.x += p.vx * passo; p.y += p.vy * passo;
+      p.vx *= 0.96; p.vy = p.vy * 0.96 + 0.01 * passo;
+      const resto = 1 - p.vida / p.max;
+      const pisca = 0.55 + 0.45 * Math.sin(p.fase + p.vida / 70);
+      const alfa = resto * pisca;
+      const [r, g, b] = p.cor;
+      ctx.fillStyle = `rgba(${r},${g},${b},${alfa})`;
+      ctx.shadowBlur = 10; ctx.shadowColor = `rgba(${r},${g},${b},${alfa})`;
+      if (p.estrela) estrela(p.x, p.y, p.tam * 2.2 * (0.6 + 0.4 * resto));
+      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.tam * (0.5 + 0.5 * resto), 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.shadowBlur = 0;
+    ctx.globalCompositeOperation = "source-over";
+
+    if (pontos.length || poeira.length) requestAnimationFrame(quadro);
+    else { rodando = false; ctx.clearRect(0, 0, W, H); }
+  }
 })();
