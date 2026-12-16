@@ -598,25 +598,45 @@ const TX = TEXTOS_SITE[LINGUA_SITE] || TEXTOS_SITE.pt;
   }).catch(() => { vazio.hidden = false; });
 })();
 
-// Cursor do Asky: rastro de faíscas ao mover o mouse e explosão de estrelas no clique.
+// Cursor do Asky: aura dourada que segue o mouse, rastro de faíscas e explosão de estrelas no clique.
 // Só em computador (mouse) e só se a pessoa não pediu menos movimento no sistema.
 (() => {
   if (!window.matchMedia || !matchMedia("(pointer: fine)").matches) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const CORES = ["#f7da82", "#e8be4a", "#ffffff", "#a17bff", "#2fc8e8", "#ff6eb0"];
-  const MAXIMO = 60;
-  let vivas = 0, ultima = 0, ultimoX = 0, ultimoY = 0, cor = 0;
+  const CLICAVEL = "a, button, summary, label, select, [role='tab'], .botao, input[type='checkbox']";
+  const MAXIMO = 70;
+  let vivas = 0, ultima = 0, ultimoX = -100, ultimoY = -100, cor = 0;
 
-  function faisca(x, y, dx, dy, tamanho, duracao, estrela) {
+  // aura: anda atrás do cursor com um pouco de atraso
+  const aura = document.createElement("span");
+  aura.className = "aura-cursor";
+  aura.setAttribute("aria-hidden", "true");
+  document.body.appendChild(aura);
+  let alvoX = -100, alvoY = -100, x = -100, y = -100, andando = false;
+  function mover() {
+    x += (alvoX - x) * 0.2;
+    y += (alvoY - y) * 0.2;
+    aura.style.setProperty("--x", x.toFixed(1) + "px");
+    aura.style.setProperty("--y", y.toFixed(1) + "px");
+    if (Math.abs(alvoX - x) > 0.3 || Math.abs(alvoY - y) > 0.3) requestAnimationFrame(mover);
+    else andando = false;
+  }
+  function seguir(px, py) {
+    alvoX = px; alvoY = py;
+    if (x < -50) { x = px; y = py; }
+    if (!andando) { andando = true; requestAnimationFrame(mover); }
+  }
+
+  function faisca(fx, fy, dx, dy, tamanho, duracao, estrela) {
     if (vivas >= MAXIMO) return;
     const f = document.createElement("span");
     f.className = estrela ? "faisca estrela" : "faisca";
     f.setAttribute("aria-hidden", "true");
-    const c = CORES[cor++ % CORES.length];
-    f.style.left = x + "px";
-    f.style.top = y + "px";
+    f.style.left = fx + "px";
+    f.style.top = fy + "px";
     f.style.width = f.style.height = tamanho + "px";
-    f.style.setProperty("--cor", c);
+    f.style.setProperty("--cor", CORES[cor++ % CORES.length]);
     f.style.setProperty("--dx", dx + "px");
     f.style.setProperty("--dy", dy + "px");
     f.style.animationDuration = duracao + "ms";
@@ -627,21 +647,28 @@ const TX = TEXTOS_SITE[LINGUA_SITE] || TEXTOS_SITE.pt;
 
   document.addEventListener("pointermove", (ev) => {
     if (ev.pointerType !== "mouse") return;
+    aura.classList.add("visivel");
+    seguir(ev.clientX, ev.clientY);
+    const sobre = ev.target instanceof Element && ev.target.closest(CLICAVEL);
+    aura.classList.toggle("sobre", !!sobre);
     const agora = performance.now();
     const dist = Math.hypot(ev.clientX - ultimoX, ev.clientY - ultimoY);
-    if (agora - ultima < 28 || dist < 6) return;
+    if (agora - ultima < 24 || dist < 5) return;
     ultima = agora; ultimoX = ev.clientX; ultimoY = ev.clientY;
-    faisca(ev.clientX, ev.clientY, (Math.random() - 0.5) * 30, 12 + Math.random() * 22,
-      3 + Math.random() * 5, 600 + Math.random() * 400, Math.random() < 0.35);
+    faisca(ev.clientX, ev.clientY, (Math.random() - 0.5) * 30, 12 + Math.random() * 24,
+      3 + Math.random() * 5, 600 + Math.random() * 450, Math.random() < 0.4);
   }, { passive: true });
 
   document.addEventListener("pointerdown", (ev) => {
     if (ev.pointerType !== "mouse") return;
-    const n = 12;
+    aura.classList.remove("clique");
+    void aura.offsetWidth;  // reinicia a animação do clique
+    aura.classList.add("clique");
+    const n = 14;
     for (let i = 0; i < n; i++) {
       const ang = (Math.PI * 2 * i) / n + Math.random() * 0.3;
-      const raio = 38 + Math.random() * 28;
-      faisca(ev.clientX, ev.clientY, Math.cos(ang) * raio, Math.sin(ang) * raio, 6 + Math.random() * 6, 650, i % 2 === 0);
+      const raio = 40 + Math.random() * 34;
+      faisca(ev.clientX, ev.clientY, Math.cos(ang) * raio, Math.sin(ang) * raio, 6 + Math.random() * 6, 700, i % 2 === 0);
     }
     const onda = document.createElement("span");
     onda.className = "onda-clique";
@@ -651,4 +678,7 @@ const TX = TEXTOS_SITE[LINGUA_SITE] || TEXTOS_SITE.pt;
     onda.addEventListener("animationend", () => onda.remove(), { once: true });
     document.body.appendChild(onda);
   }, { passive: true });
+
+  document.addEventListener("mouseleave", () => aura.classList.remove("visivel"));
+  document.addEventListener("mouseenter", () => aura.classList.add("visivel"));
 })();
