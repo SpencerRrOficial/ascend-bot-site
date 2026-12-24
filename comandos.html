@@ -114,7 +114,7 @@
     <h2 id="estrutura">🏗️ Estrutura</h2>
     <table>
       <tr><th>Comando</th><th>O que faz</th><th>Quem pode usar</th></tr>
-        <tr><td><code>/atualizar estrutura asky</code></td><td>Traz para a sua estrutura o que há de novo no Asky</td><td class="quem">Todos</td></tr>
+        <tr><td><code>/atualizar estrutura asky</code></td><td>Traz para a sua estrutura o que há de novo no Asky</td><td class="quem">Administrador</td></tr>
         <tr><td><code>/atualizar membros</code></td><td>Atualiza cargos e apelido de todos os membros (verificação geral)</td><td class="quem">Administrador</td></tr>
         <tr><td><code>/estrutura asky</code></td><td>Monta canais, categorias e cargos do Asky, já configurados</td><td class="quem">Administrador</td></tr>
         <tr><td><code>/estrutura sistemas</code></td><td>Escolhe quais sistemas do Asky este servidor usa</td><td class="quem">Administrador</td></tr>
@@ -125,8 +125,8 @@
       <tr><th>Comando</th><th>O que faz</th><th>Quem pode usar</th></tr>
         <tr><td><code>/ticket adicionar</code></td><td>Adiciona alguém a este ticket</td><td class="quem">Todos</td></tr>
         <tr><td><code>/ticket assumir</code></td><td>Assume este ticket</td><td class="quem">Todos</td></tr>
-        <tr><td><code>/ticket configurar</code></td><td>Estúdio de tickets: personalize, veja a prévia e lance</td><td class="quem">Todos</td></tr>
-        <tr><td><code>/ticket estatisticas</code></td><td>Números do atendimento: tickets, notas e equipe</td><td class="quem">Todos</td></tr>
+        <tr><td><code>/ticket configurar</code></td><td>Estúdio de tickets: personalize, veja a prévia e lance</td><td class="quem">Equipe</td></tr>
+        <tr><td><code>/ticket estatisticas</code></td><td>Números do atendimento: tickets, notas e equipe</td><td class="quem">Equipe</td></tr>
         <tr><td><code>/ticket fechar</code></td><td>Encerra este ticket (com transcript e avaliação)</td><td class="quem">Todos</td></tr>
         <tr><td><code>/ticket inatividade</code></td><td>Encerra este ticket sozinho se ficar parado</td><td class="quem">Todos</td></tr>
         <tr><td><code>/ticket remover</code></td><td>Tira alguém deste ticket</td><td class="quem">Todos</td></tr>
@@ -163,9 +163,9 @@
     <h2 id="níveis">🏆 Níveis</h2>
     <table>
       <tr><th>Comando</th><th>O que faz</th><th>Quem pode usar</th></tr>
-        <tr><td><code>/nivel ajustar</code></td><td>(Staff) Dá ou tira XP de um membro</td><td class="quem">Todos</td></tr>
+        <tr><td><code>/nivel ajustar</code></td><td>(Staff) Dá ou tira XP de um membro</td><td class="quem">Equipe</td></tr>
         <tr><td><code>/nivel campeoes</code></td><td>Mostra os campeões de uma temporada global</td><td class="quem">Todos</td></tr>
-        <tr><td><code>/nivel painel</code></td><td>(Staff) Configura o sistema de níveis: XP, farm, cargos, eventos</td><td class="quem">Todos</td></tr>
+        <tr><td><code>/nivel painel</code></td><td>(Staff) Configura o sistema de níveis: XP, farm, cargos, eventos</td><td class="quem">Equipe</td></tr>
         <tr><td><code>/nivel perfil</code></td><td>Mostra o cartão de nível (seu ou de outro membro)</td><td class="quem">Todos</td></tr>
         <tr><td><code>/nivel ranking-global</code></td><td>Escolha se seu nome aparece no ranking global do Asky</td><td class="quem">Todos</td></tr>
         <tr><td><code>/nivel top</code></td><td>Ranking: do servidor, global (temporada) ou do evento do servidor</td><td class="quem">Todos</td></tr>
@@ -182,15 +182,15 @@
         <tr><td><code>/corrida</code></td><td>Corrida de cavalos: aposte no cavalo vencedor</td><td class="quem">Todos</td></tr>
         <tr><td><code>/crime</code></td><td>Comete um crime: ganha muito, mas pode ser preso e multado</td><td class="quem">Todos</td></tr>
         <tr><td><code>/diario</code></td><td>Pega o seu dinheiro diário da economia</td><td class="quem">Todos</td></tr>
-        <tr><td><code>/economia anunciar</code></td><td>(Responsáveis) Posta um anúncio no canal da economia</td><td class="quem">Todos</td></tr>
-        <tr><td><code>/economia configurar</code></td><td>(Staff) Tema, moeda, canais e cargos da economia</td><td class="quem">Todos</td></tr>
-        <tr><td><code>/economia dar</code></td><td>(Responsáveis) Dá dinheiro a um membro ou a todos de um cargo</td><td class="quem">Todos</td></tr>
-        <tr><td><code>/economia resetar</code></td><td>(Responsáveis) Zera a conta de um membro neste servidor</td><td class="quem">Todos</td></tr>
-        <tr><td><code>/economia soltar</code></td><td>(Suporte) Tira um membro da prisão</td><td class="quem">Todos</td></tr>
-        <tr><td><code>/economia tirar</code></td><td>(Responsáveis) Tira dinheiro de um membro</td><td class="quem">Todos</td></tr>
+        <tr><td><code>/economia anunciar</code></td><td>(Responsáveis) Posta um anúncio no canal da economia</td><td class="quem">Equipe</td></tr>
+        <tr><td><code>/economia configurar</code></td><td>(Staff) Tema, moeda, canais e cargos da economia</td><td class="quem">Equipe</td></tr>
+        <tr><td><code>/economia dar</code></td><td>(Responsáveis) Dá dinheiro a um membro ou a todos de um cargo</td><td class="quem">Equipe</td></tr>
+        <tr><td><code>/economia resetar</code></td><td>(Responsáveis) Zera a conta de um membro neste servidor</td><td class="quem">Equipe</td></tr>
+        <tr><td><code>/economia soltar</code></td><td>(Suporte) Tira um membro da prisão</td><td class="quem">Equipe</td></tr>
+        <tr><td><code>/economia tirar</code></td><td>(Responsáveis) Tira dinheiro de um membro</td><td class="quem">Equipe</td></tr>
         <tr><td><code>/economia top</code></td><td>Ranking dos mais ricos: do servidor ou global</td><td class="quem">Todos</td></tr>
         <tr><td><code>/economia tutorial</code></td><td>Passo a passo: como jogar e como configurar a economia</td><td class="quem">Todos</td></tr>
-        <tr><td><code>/economia ver</code></td><td>(Suporte) Vê a conta completa de um membro</td><td class="quem">Todos</td></tr>
+        <tr><td><code>/economia ver</code></td><td>(Suporte) Vê a conta completa de um membro</td><td class="quem">Equipe</td></tr>
         <tr><td><code>/fianca</code></td><td>Paga a fiança para sair da prisão agora</td><td class="quem">Todos</td></tr>
         <tr><td><code>/guardar</code></td><td>Guarda o dinheiro da carteira direto no banco (lá ninguém rouba)</td><td class="quem">Todos</td></tr>
         <tr><td><code>/loja</code></td><td>Abre a loja da economia: cargos de progressão e produtos</td><td class="quem">Todos</td></tr>
