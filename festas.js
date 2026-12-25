@@ -67,7 +67,47 @@
   const [frase, selo] = festa.textos[LINGUA];
   document.documentElement.dataset.festa = chave;
 
+  // Ícone da aba com o enfeite da data (o "A" dourado do Asky de gorro, chapéu de festa...)
+  function icone(chave) {
+    const A = '<circle cx="128" cy="146" r="104" fill="#0e0d0a" stroke="#e8be4a" stroke-width="8"/>' +
+      '<path d="M128 72 L190 206 H160 L128 138 L96 206 H66 Z" fill="url(#o)"/>';
+    const festa = (a, b, ponta) => '<path d="M150 78 L192 20 L236 70 Z" fill="' + a + '"/>' +
+      '<path d="M177 41 L207 38 L212 45 L173 48 Z M163 62 L223 56 L227 63 L158 69 Z" fill="' + b + '"/>' +
+      '<circle cx="192" cy="20" r="13" fill="' + ponta + '"/>';
+    const enfeite = {
+      natal: '<path d="M54 92 Q70 10 150 8 Q214 8 236 74 Q238 98 228 118 Q214 86 190 78 Q206 90 214 96 L58 104 Z" fill="#d6262f"/>' +
+        '<path d="M150 8 Q214 8 236 74 Q238 98 228 118 Q214 86 190 78 Z" fill="#a3151f"/>' +
+        '<rect x="44" y="80" width="186" height="38" rx="19" fill="#f4f6fa"/>' +
+        '<circle cx="228" cy="122" r="22" fill="#ffffff"/>',
+      ano_novo: festa("#1d1a12", "#e8be4a", "#ffe496"),
+      carnaval: festa("#a17bff", "#2fd69a", "#ffc43c"),
+      criancas: festa("#4d8bff", "#ffa53a", "#ffe496"),
+      pascoa: '<ellipse cx="96" cy="44" rx="22" ry="50" fill="#fff" transform="rotate(-14 96 92)"/>' +
+        '<ellipse cx="96" cy="48" rx="10" ry="36" fill="#ffb3d1" transform="rotate(-14 96 92)"/>' +
+        '<ellipse cx="160" cy="44" rx="22" ry="50" fill="#fff" transform="rotate(14 160 92)"/>' +
+        '<ellipse cx="160" cy="48" rx="10" ry="36" fill="#ffb3d1" transform="rotate(14 160 92)"/>',
+      halloween: '<ellipse cx="128" cy="62" rx="118" ry="20" fill="#2a1840"/>' +
+        '<path d="M70 60 Q110 30 128 -4 Q150 30 186 60 Z" fill="#46286e"/>' +
+        '<rect x="74" y="46" width="108" height="12" fill="#ff8a1e"/>',
+    }[chave] || "";
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="o" x1="0" y1="0" ' +
+      'x2="1" y2="1"><stop offset="0" stop-color="#f7da82"/><stop offset=".5" stop-color="#e8be4a"/>' +
+      '<stop offset="1" stop-color="#95701d"/></linearGradient></defs>' + A + enfeite + "</svg>";
+  }
+
+  function trocarIcone() {
+    const url = "data:image/svg+xml," + encodeURIComponent(icone(chave));
+    const links = document.querySelectorAll('link[rel~="icon"]');
+    links.forEach((l) => l.remove());
+    const novo = document.createElement("link");
+    novo.rel = "icon";
+    novo.type = "image/svg+xml";
+    novo.href = url;
+    document.head.append(novo);
+  }
+
   function montar() {
+    trocarIcone();
     // faixa com a saudação (a pessoa pode fechar; o site lembra até a próxima data)
     const lembrar = "asky-festa-fechada";
     const marca = chave + "-" + agora.getFullYear();
