@@ -74,11 +74,11 @@
 
 /* zonas — modo Terreno: cor do bioma, borda com a cor do perigo */
 .albion-svg .zona { stroke-width: calc(1.6px * var(--u, .3)); cursor: pointer; }
-.albion-svg .bioma-floresta { fill: #4e7b3d; }
-.albion-svg .bioma-pantano { fill: #3c5d50; }
-.albion-svg .bioma-estepe { fill: #b5975a; }
-.albion-svg .bioma-terras_altas { fill: #8c6a45; }
-.albion-svg .bioma-montanha { fill: #87909a; }
+:is(.albion-svg, .mm-svg) .bioma-floresta { fill: #4e7b3d; }
+:is(.albion-svg, .mm-svg) .bioma-pantano { fill: #3c5d50; }
+:is(.albion-svg, .mm-svg) .bioma-estepe { fill: #b5975a; }
+:is(.albion-svg, .mm-svg) .bioma-terras_altas { fill: #8c6a45; }
+:is(.albion-svg, .mm-svg) .bioma-montanha { fill: #87909a; }
 .albion-svg .bioma-nenhum, .albion-svg .bioma-nevoas { fill: #6d6a78; }
 .albion-svg .zona.cat-azul { stroke: #78b0ff; }
 .albion-svg .zona.cat-amarela { stroke: #f4cf52; }
@@ -100,20 +100,20 @@
 .albion-svg .zona.selecionada { stroke: #fff5cc; stroke-width: calc(3.2px * var(--u, .3)); opacity: 1; }
 
 /* paisagem ilustrada (desenhada por nós a partir do bioma de cada zona) */
-.albion-svg .paisagem { pointer-events: none; }
-.albion-svg .p-arvSombra { fill: #2a4720; }
-.albion-svg .p-arvCopa { fill: #5b8f42; }
-.albion-svg .p-arvLuz { fill: #84b463; }
-.albion-svg .p-agua { fill: #2d5c63; stroke: #5a9590; stroke-width: .25; }
-.albion-svg .p-junco { fill: none; stroke: #87a35a; stroke-width: .28; stroke-linecap: round; }
-.albion-svg .p-capim { fill: none; stroke: #dcc683; stroke-width: .26; stroke-linecap: round; }
-.albion-svg .p-arbusto { fill: #7d7b38; }
-.albion-svg .p-colina { fill: #9b754a; }
-.albion-svg .p-colinaLuz { fill: none; stroke: #c9a06b; stroke-width: .38; stroke-linecap: round; }
-.albion-svg .p-pedra { fill: #6c5234; }
-.albion-svg .p-monte { fill: #a0a8b1; }
-.albion-svg .p-monteSombra { fill: #697179; }
-.albion-svg .p-neve { fill: #f3f5f8; }
+:is(.albion-svg, .mm-svg) .paisagem { pointer-events: none; }
+:is(.albion-svg, .mm-svg) .p-arvSombra { fill: #2a4720; }
+:is(.albion-svg, .mm-svg) .p-arvCopa { fill: #5b8f42; }
+:is(.albion-svg, .mm-svg) .p-arvLuz { fill: #84b463; }
+:is(.albion-svg, .mm-svg) .p-agua { fill: #2d5c63; stroke: #5a9590; stroke-width: .25; }
+:is(.albion-svg, .mm-svg) .p-junco { fill: none; stroke: #87a35a; stroke-width: .28; stroke-linecap: round; }
+:is(.albion-svg, .mm-svg) .p-capim { fill: none; stroke: #dcc683; stroke-width: .26; stroke-linecap: round; }
+:is(.albion-svg, .mm-svg) .p-arbusto { fill: #7d7b38; }
+:is(.albion-svg, .mm-svg) .p-colina { fill: #9b754a; }
+:is(.albion-svg, .mm-svg) .p-colinaLuz { fill: none; stroke: #c9a06b; stroke-width: .38; stroke-linecap: round; }
+:is(.albion-svg, .mm-svg) .p-pedra { fill: #6c5234; }
+:is(.albion-svg, .mm-svg) .p-monte { fill: #a0a8b1; }
+:is(.albion-svg, .mm-svg) .p-monteSombra { fill: #697179; }
+:is(.albion-svg, .mm-svg) .p-neve { fill: #f3f5f8; }
 .albion-svg .p-estrada { display: none; }
 .albion-svg.zoom-medio .p-estrada { display: block; }
 .albion-svg .p-estrada { fill: none; stroke: #ead9ab; stroke-width: calc(1.5px * var(--u, .3)); stroke-dasharray: 1.2 .9; stroke-linecap: round; opacity: .75; }
@@ -248,6 +248,135 @@
 .albion-rodape ul { margin: 8px 0; padding-left: 20px; }
 .albion-aviso-legal { opacity: .85; }
 
+/* ---------------------------------------------------------------- painel completo da zona */
+.albion-ficha { display: flex; flex-direction: column; overflow: hidden; padding: 0; z-index: 3; }
+.albion-ficha[hidden] { display: none; }
+.zp-topo { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 16px 16px 12px; border-bottom: 1px solid var(--linha); }
+.zp-titulo { flex: 1; min-width: 0; }
+.zp-titulo h2 { margin: 0 0 7px; font-family: var(--titulo); font-size: 1.3rem; color: var(--ouro2); overflow-wrap: anywhere; }
+.albion-etiqueta-suave { font-weight: 500; color: var(--suave); background: transparent; }
+.zp-alca {
+  position: absolute; top: 5px; left: 50%; width: 56px; height: 14px; margin-left: -28px; padding: 0;
+  background: none; border: 0; cursor: pointer;
+}
+.zp-alca::before { content: ""; display: block; width: 40px; height: 4px; margin: 4px auto; border-radius: 4px; background: rgba(232, 190, 74, .5); }
+.zp-corpo { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 16px; }
+.zp-secao { padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.zp-secao:last-child { border-bottom: 0; }
+.zp-secao h3 { margin: 0 0 10px; font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--suave); }
+.zp-nota { margin: 8px 0 0; font-size: .78rem; color: var(--suave); line-height: 1.45; }
+.zp-dica { margin: 10px 0 0; padding: 9px 11px; border-radius: 10px; font-size: .86rem; line-height: 1.45; background: rgba(232, 190, 74, .08); border-left: 3px solid var(--ouro); }
+.zp-lista { margin: 0; padding-left: 18px; font-size: .88rem; line-height: 1.5; }
+.zp-link { padding: 0; font: inherit; color: var(--ouro2); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* mini mapa */
+.zp-moldura {
+  position: relative; aspect-ratio: 148 / 118; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #10284a, #081430 75%); border: 1px solid rgba(232, 190, 74, .3);
+}
+.zp-carregando { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 12px; text-align: center; font-size: .85rem; color: var(--suave); }
+.mm-svg { display: block; width: 100%; height: 100%; }
+.mm-svg .mm-agua { fill: none; stroke: rgba(84, 170, 205, .35); stroke-width: 4; stroke-linejoin: round; }
+.mm-svg .mm-chao { stroke-width: .9; stroke-linejoin: round; }
+.mm-svg .mm-chao.cat-azul { stroke: #78b0ff; }
+.mm-svg .mm-chao.cat-amarela { stroke: #f4cf52; }
+.mm-svg .mm-chao.cat-vermelha { stroke: #ff5b4b; }
+.mm-svg .mm-chao.cat-preta { stroke: #8d84b8; }
+.mm-svg .mm-chao.cat-cidade { stroke: #ffe9a6; }
+.mm-svg .mm-chao.bioma-nenhum { fill: #6d6a78; }
+.mm-svg .p-estrada { display: none; }
+.mm-svg .mm-estrada { fill: none; stroke: #ead9ab; stroke-width: .7; stroke-dasharray: 1.4 1; stroke-linecap: round; opacity: .7; }
+.mm-svg .mm-muro { fill: #e8dcc0; stroke: #2a1d0c; stroke-width: .15; }
+.mm-svg .mm-ponto { fill: #fff3cf; fill-rule: evenodd; }
+.mm-svg .mm-fundo { fill: rgba(8, 16, 40, .85); stroke: var(--ouro); stroke-width: .3; }
+.mm-svg [data-grupo="saidas"] .mm-fundo { stroke: #9fd0ff; }
+.mm-svg .mm-saida { fill: #cfe7ff; }
+.mm-svg [data-grupo="dungeons"] .mm-fundo { stroke: #c58cff; }
+.mm-svg [data-grupo="dungeons"] { fill: #e7d2ff; }
+.mm-svg [data-grupo="castelos"] .mm-fundo { stroke: #ff8a6b; }
+.mm-svg [data-grupo="portais"] .mm-fundo { stroke: #6fe3d0; }
+.mm-svg [data-grupo="portais"] { fill: #c6fff5; }
+.mm-svg .mm-clicavel { cursor: pointer; }
+.mm-svg .mm-clicavel:focus { outline: none; }
+.mm-svg .mm-clicavel:focus .mm-fundo, .mm-svg .mm-clicavel:hover .mm-fundo { fill: var(--ouro); }
+.mm-svg .mm-clicavel:hover path, .mm-svg .mm-clicavel:focus path { fill: #1a1200; }
+.mm-svg .mm-rotulo {
+  font-family: var(--titulo); font-size: 4.2px; font-weight: 700; fill: #e9eefc; dominant-baseline: middle;
+  paint-order: stroke; stroke: #081430; stroke-width: 1.1px; stroke-linejoin: round; pointer-events: none;
+}
+.mm-svg.sem-saidas [data-grupo="saidas"], .mm-svg.sem-dungeons [data-grupo="dungeons"], .mm-svg.sem-castelos [data-grupo="castelos"],
+.mm-svg.sem-cidade [data-grupo="cidade"], .mm-svg.sem-portais [data-grupo="portais"], .mm-svg.sem-outros [data-grupo="outros"] { display: none; }
+.zp-legenda { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.zp-legenda .albion-chip { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; padding: 5px 10px; }
+.zp-legenda .albion-chip small { color: var(--suave); }
+.zp-legenda .albion-chip[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
+.zp-legenda .albion-chip[aria-pressed="true"] { --cor: var(--ouro); }
+.zp-bolinha { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ouro); }
+.zp-chip-saidas .zp-bolinha { border-color: #9fd0ff; }
+.zp-chip-dungeons .zp-bolinha { border-color: #c58cff; }
+.zp-chip-castelos .zp-bolinha { border-color: #ff8a6b; }
+.zp-chip-portais .zp-bolinha { border-color: #6fe3d0; }
+
+/* risco */
+.zp-risco-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.zp-nivel { display: flex; gap: 4px; }
+.zp-nivel span { width: 22px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .1); }
+.zp-nivel.nivel-0 span { background: rgba(120, 200, 140, .25); }
+.zp-nivel .cheio { background: #78b0ff; }
+.zp-nivel.nivel-2 .cheio { background: #f4cf52; }
+.zp-nivel.nivel-3 .cheio { background: #ff6b5b; }
+.zp-nivel.nivel-4 .cheio { background: #b08cff; }
+
+/* recursos */
+.zp-recursos-lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.zp-recurso-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.zp-recurso { font-weight: 700; }
+.zp-recurso::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: var(--cor, var(--ouro)); vertical-align: -1px; }
+.rec-fibra { --cor: #b7d36b; } .rec-couro { --cor: #c98b5a; } .rec-madeira { --cor: #8fbf5a; } .rec-minerio { --cor: #9fb2c8; } .rec-pedra { --cor: #c9bfa8; }
+.zp-tiers { display: flex; flex-wrap: wrap; gap: 4px; }
+.zp-tier { padding: 2px 7px; border-radius: 6px; font-size: .74rem; font-weight: 700; background: var(--marinho3); border: 1px solid var(--linha); }
+.zp-tier.encanta { border-color: rgba(232, 190, 74, .55); color: var(--ouro2); }
+.zp-refino { margin: 5px 0 0; font-size: .8rem; color: var(--suave); }
+
+/* encantamento */
+.zp-tabela { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.zp-tabela th, .zp-tabela td { padding: 6px 4px; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.zp-tabela th:first-child { text-align: left; }
+.zp-tabela thead th { color: var(--suave); font-weight: 600; font-size: .74rem; }
+.zp-tabela .enc-1 { color: #7fe0a0; } .zp-tabela .enc-2 { color: #7fb8ff; } .zp-tabela .enc-3 { color: #d29cff; }
+
+/* bônus, criaturas e conteúdo */
+.zp-bonus-geral { display: flex; flex-wrap: wrap; gap: 8px; }
+.zp-numero { flex: 1 1 100px; padding: 9px 11px; border-radius: 12px; background: var(--marinho3); border: 1px solid var(--linha); }
+.zp-numero strong { display: block; font-size: 1.05rem; color: var(--ouro2); }
+.zp-numero span { font-size: .76rem; color: var(--suave); }
+.zp-bonus { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .86rem; }
+.zp-bonus li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed rgba(255, 255, 255, .07); }
+.zp-bonus strong { color: var(--ouro2); }
+.zp-conteudo .zp-lista { margin-top: 10px; }
+
+/* ideal para */
+.zp-ideal-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.zp-ideal-chip { display: flex; flex-direction: column; padding: 7px 11px; border-radius: 12px; background: rgba(232, 190, 74, .09); border: 1px solid rgba(232, 190, 74, .35); }
+.zp-ideal-chip strong { font-size: .86rem; }
+.zp-ideal-chip small { font-size: .74rem; color: var(--suave); }
+
+/* vizinhas */
+.zp-vizinhas-lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.zp-vizinha {
+  display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 11px; border-radius: 11px; text-align: left;
+  font: inherit; font-size: .88rem; color: var(--texto); background: var(--marinho3); border: 1px solid var(--linha); cursor: pointer;
+}
+.zp-vizinha small { margin-left: auto; color: var(--suave); }
+.zp-vizinha:hover, .zp-vizinha:focus-visible { border-color: var(--ouro); }
+
+/* celular: painel de baixo que expande */
+@media (max-width: 899px) {
+  .albion-ficha { max-height: 52%; }
+  .albion-ficha.expandida { position: fixed; left: 0; right: 0; bottom: 0; top: 8dvh; max-height: none; border-radius: 20px 20px 0 0; z-index: 60; }
+  .zp-topo { padding-top: 22px; }
+}
+
 /* ---------------------------------------------------------------- computador */
 @media (min-width: 900px) {
   .albion-corpo { grid-template-columns: 290px 1fr; align-items: start; }
@@ -264,7 +393,8 @@
     left: auto; top: 0; width: 400px; max-height: none; border-top: 0; border-left: 1px solid rgba(232, 190, 74, .45);
     border-radius: 22px 0 0 22px; transform: translateX(105%); padding-top: 18px;
   }
-  .albion-ficha { left: auto; right: 64px; top: 12px; bottom: auto; width: 360px; max-height: calc(100% - 24px); }
+  .albion-ficha { left: auto; right: 64px; top: 12px; bottom: 12px; width: 410px; max-height: none; }
+  .albion-ficha .zp-alca { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

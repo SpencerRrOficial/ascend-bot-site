@@ -1,0 +1,392 @@
+// Painel completo de uma zona: mini mapa, risco, recursos, chances de encantamento, criaturas, o que dá para
+// fazer, "ideal para", bônus da cidade e zonas vizinhas. Tudo vem dos dados importados e dos textos editáveis;
+// quando um dado não existe para a zona, a seção simplesmente não aparece (nada é inventado).
+
+import { carregarMinimapas } from './dados.js';
+import { desenharMinimapa, GRUPOS } from './minimapa.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+// nomes dos recursos nos arquivos do jogo -> nossos códigos
+const RECURSO_JOGO = { fibra: 'fiber', couro: 'hide', madeira: 'wood', minerio: 'ore', pedra: 'rock' };
+const RECURSO_NOSSO = Object.fromEntries(Object.entries(RECURSO_JOGO).map(([a, b]) => [b, a]));
+const BIOMA_JOGO = { floresta: 'forest', terras_altas: 'highland', pantano: 'swamp', estepe: 'steppe', montanha: 'mountain' };
+
+function criar(tag, classe, texto) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto != null) e.textContent = texto;
+  return e;
+}
+const pct = (v) => `${Math.round(v * 1000) / 10}%`.replace('.', ',');
+const faixa = (t) => `T${t[0]}${t.length > 1 ? '–T' + t[t.length - 1] : ''}`;
+
+export class PainelZona {
+  constructor(caixa, dados, mapa) {
+    this.caixa = caixa;
+    this.dados = dados;
+    this.mapa = mapa;
+    this.nomes = dados.nomes;
+    this.textos = dados.textosZonas;
+    this.cidades = new Map(dados.cidades.cidades.map((c) => [c.id, c]));
+    this.escondidos = new Set();   // grupos da legenda do mini mapa que o usuário desligou
+    this.vez = 0;
+  }
+
+  rotulo(grupo, valor) {
+    return (this.nomes[grupo] && this.nomes[grupo][valor]) || valor;
+  }
+
+  fechar() {
+    this.caixa.hidden = true;
+    this.caixa.classList.remove('expandida');
+    this.atual = null;
+  }
+
+  ir(id) {
+    this.mapa.selecionar(id);
+    this.mapa.focar(id);
+  }
+
+  mostrar(z) {
+    if (!z) { this.fechar(); return; }
+    const mesma = this.atual === z.id;
+    this.atual = z.id;
+    const vez = ++this.vez;
+    const c = this.caixa;
+    c.replaceChildren();
+    c.append(this.topo(z));
+
+    const corpo = criar('div', 'zp-corpo');
+    corpo.append(this.secaoMinimapa(z, vez));
+    for (const secao of [this.secaoRisco(z), this.secaoRecursos(z), this.secaoEncantamento(z), this.secaoBonus(z),
+                         this.secaoCriaturas(z), this.secaoConteudo(z), this.secaoIdeal(z), this.secaoVizinhas(z)]) {
+      if (secao) corpo.append(secao);
+    }
+    c.append(corpo);
+    c.hidden = false;
+    if (!mesma) corpo.scrollTop = 0;
+  }
+
+  secao(titulo, classe) {
+    const s = criar('section', `zp-secao ${classe || ''}`);
+    s.append(criar('h3', null, titulo));
+    return s;
+  }
+
+  // ---------------------------------------------------------------- cabeçalho
+  topo(z) {
+    const topo = criar('header', 'zp-topo');
+    const alca = criar('button', 'zp-alca');
+    alca.type = 'button';
+    alca.setAttribute('aria-label', 'Expandir ou recolher o painel');
+    alca.addEventListener('click', () => {
+      const exp = this.caixa.classList.toggle('expandida');
+      alca.setAttribute('aria-expanded', String(exp));
+    });
+    alca.setAttribute('aria-expanded', 'false');
+
+    const titulo = criar('div', 'zp-titulo');
+    titulo.append(criar('h2', null, z.nome));
+    const tags = criar('div', 'albion-etiquetas');
+    tags.append(criar('span', `albion-etiqueta cat-${z.cat}`, this.rotulo('categorias', z.cat)));
+    if (z.tier && z.cat !== 'cidade') tags.append(criar('span', 'albion-etiqueta', `Tier ${z.tier}`));
+    if (z.bioma) tags.append(criar('span', 'albion-etiqueta', this.rotulo('biomas', z.bioma)));
+    if (z.qualidade) tags.append(criar('span', 'albion-etiqueta', `Qualidade ${z.qualidade.slice(1)}`));
+    if (z.continente) tags.append(criar('span', 'albion-etiqueta albion-etiqueta-suave', this.rotulo('continentes', z.continente)));
+    if (z.dona) tags.append(criar('span', 'albion-etiqueta albion-etiqueta-suave', `Território: ${this.rotulo('faccoes', z.dona)}`));
+    titulo.append(tags);
+
+    const fechar = criar('button', 'albion-fechar', '×');
+    fechar.type = 'button';
+    fechar.setAttribute('aria-label', 'Fechar');
+    fechar.addEventListener('click', () => this.mapa.selecionar(null));
+    topo.append(alca, titulo, fechar);
+    return topo;
+  }
+
+  // ---------------------------------------------------------------- mini mapa
+  secaoMinimapa(z, vez) {
+    const s = this.secao('Mapa da zona', 'zp-minimapa');
+    const moldura = criar('div', 'zp-moldura');
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'mm-svg');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `Mini mapa de ${z.nome}`);
+    const aviso = criar('p', 'zp-carregando', 'Carregando o mapa da zona…');
+    moldura.append(svg, aviso);
+    const legenda = criar('div', 'zp-legenda');
+    s.append(moldura, legenda, criar('p', 'zp-nota', 'Desenho do Asky feito a partir das posições dos arquivos do jogo; as posições são aproximadas. Toque numa seta de saída para ir à zona vizinha.'));
+
+    carregarMinimapas().then((todos) => {
+      if (vez !== this.vez) return;   // o usuário já abriu outra zona
+      const mini = todos.zonas[z.id];
+      if (!mini) { aviso.textContent = 'Esta zona não tem mapa interno nos arquivos do jogo.'; return; }
+      aviso.remove();
+      const contagem = desenharMinimapa(svg, z, mini, {
+        nomesLugares: { ...todos.nomes, ...Object.fromEntries([...this.mapa.zonas].map(([id, zz]) => [id, zz.nome])) },
+        rotulos: this.textos.pontos,
+        zonas: this.mapa.zonas,
+        aoIr: (id) => this.ir(id),
+      });
+      this.montarLegenda(legenda, svg, contagem);
+    }).catch((erro) => {
+      console.error(erro);
+      if (vez === this.vez) aviso.textContent = 'Não foi possível carregar o mapa da zona. Tente de novo mais tarde.';
+    });
+    return s;
+  }
+
+  montarLegenda(legenda, svg, contagem) {
+    const aplicar = () => {
+      for (const g of GRUPOS) svg.classList.toggle(`sem-${g.chave}`, this.escondidos.has(g.chave));
+    };
+    for (const g of GRUPOS) {
+      if (!contagem[g.chave]) continue;
+      const b = criar('button', `albion-chip zp-chip-${g.chave}`);
+      b.type = 'button';
+      b.append(criar('span', 'zp-bolinha'), document.createTextNode(`${g.nome} `), criar('small', null, String(contagem[g.chave])));
+      b.setAttribute('aria-pressed', String(!this.escondidos.has(g.chave)));
+      b.addEventListener('click', () => {
+        this.escondidos.has(g.chave) ? this.escondidos.delete(g.chave) : this.escondidos.add(g.chave);
+        b.setAttribute('aria-pressed', String(!this.escondidos.has(g.chave)));
+        aplicar();
+      });
+      legenda.append(b);
+    }
+    aplicar();
+  }
+
+  // ---------------------------------------------------------------- risco
+  secaoRisco(z) {
+    const r = this.textos.risco[z.cat];
+    if (!r) return null;
+    const s = this.secao('Risco', 'zp-risco');
+    const barra = criar('div', `zp-nivel nivel-${r.nivel}`);
+    barra.setAttribute('role', 'img');
+    barra.setAttribute('aria-label', `Risco ${r.titulo.toLowerCase()} (${r.nivel} de 4)`);
+    for (let i = 0; i < 4; i++) barra.append(criar('span', i < r.nivel ? 'cheio' : null));
+    const cab = criar('div', 'zp-risco-cab');
+    cab.append(barra, criar('strong', null, r.titulo));
+    const lista = criar('ul', 'zp-lista');
+    for (const t of [r.pvp, r.perda]) if (t) lista.append(criar('li', null, t));
+    s.append(cab, lista);
+    if (r.dica) s.append(criar('p', 'zp-dica', r.dica));
+    return s;
+  }
+
+  // ---------------------------------------------------------------- recursos
+  cidadeDeRefino(recurso) {
+    const chave = RECURSO_JOGO[recurso];
+    let melhor = null;
+    for (const c of this.cidades.values()) {
+      const v = c.bonus && c.bonus.especial && c.bonus.especial[chave];
+      if (v && (!melhor || v > melhor.v)) melhor = { c, v };
+    }
+    return melhor;
+  }
+
+  linkZona(id, texto) {
+    const b = criar('button', 'zp-link', texto);
+    b.type = 'button';
+    b.addEventListener('click', () => this.ir(id));
+    return b;
+  }
+
+  secaoRecursos(z) {
+    if (!z.recursos || !Object.keys(z.recursos).length) return null;
+    const s = this.secao('Recursos', 'zp-recursos');
+    const lista = criar('ul', 'zp-recursos-lista');
+    for (const [r, tiers] of Object.entries(z.recursos)) {
+      const li = criar('li');
+      const linha = criar('div', 'zp-recurso-linha');
+      linha.append(criar('span', `zp-recurso rec-${r}`, this.rotulo('recursos', r)));
+      const chips = criar('span', 'zp-tiers');
+      for (const t of tiers) chips.append(criar('span', `zp-tier${t >= 4 ? ' encanta' : ''}`, `T${t}`));
+      linha.append(chips);
+      li.append(linha);
+      const ref = this.cidadeDeRefino(r);
+      if (ref) {
+        const p = criar('p', 'zp-refino');
+        p.append(document.createTextNode(`Refino com bônus (+${pct(ref.v)}): `));
+        if (this.mapa.zonas.has(ref.c.id)) p.append(this.linkZona(ref.c.id, ref.c.nome));
+        else p.append(document.createTextNode(ref.c.nome));
+        const dist = z.distancia_cidades && z.distancia_cidades[ref.c.id];
+        if (dist != null && z.id !== ref.c.id) p.append(document.createTextNode(` · a ${dist} ${dist === 1 ? 'zona' : 'zonas'} daqui`));
+        li.append(p);
+      }
+      lista.append(li);
+    }
+    s.append(lista);
+    if (z.recurso_estatico && z.recurso_estatico.length) {
+      const fixos = z.recurso_estatico.map((t) => {
+        const [tier, res] = t.split(':');
+        const nums = tier.replace('T', '').split('');
+        const nome = this.rotulo('recursos', RECURSO_NOSSO[res] || res);
+        return `${nome} ${nums.length > 1 ? `T${nums[0]}–T${nums[nums.length - 1]}` : `T${nums[0]}`}`;
+      });
+      s.append(criar('p', 'zp-dica', `Ponto de recurso fixo: ${fixos.join(', ')}.`));
+    }
+    return s;
+  }
+
+  // ---------------------------------------------------------------- encantamento
+  secaoEncantamento(z) {
+    const tabela = this.dados.encantamento[z.encantamento];
+    if (!tabela || !z.recursos) return null;
+    const tiers = [...new Set(Object.values(z.recursos).flat())].filter((t) => t >= 4).sort((a, b) => a - b);
+    if (!tiers.length) return null;
+    const s = this.secao('Chance de recurso encantado', 'zp-encantamento');
+    if (this.textos.encantados) s.append(criar('p', 'zp-nota', this.textos.encantados));
+    const t = criar('table', 'zp-tabela');
+    const cab = criar('tr');
+    for (const h of ['Tier', 'Comum', '.1', '.2', '.3']) cab.append(criar('th', null, h));
+    const thead = criar('thead');
+    thead.append(cab);
+    const tbody = criar('tbody');
+    for (const tier of tiers) {
+      const v = tabela[String(tier)] || tabela.demais;
+      if (!v) continue;
+      const tr = criar('tr');
+      tr.append(criar('th', null, `T${tier}`));
+      v.forEach((n, i) => tr.append(criar('td', i ? `enc-${i}` : null, `${String(n).replace('.', ',')}%`)));
+      tbody.append(tr);
+    }
+    t.append(thead, tbody);
+    s.append(t);
+    return s;
+  }
+
+  // ---------------------------------------------------------------- bônus (cidades e refúgios na zona preta)
+  listaBonus(especial) {
+    const ul = criar('ul', 'zp-bonus');
+    Object.entries(especial).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => {
+      const li = criar('li');
+      li.append(criar('span', null, this.rotulo('itens_bonus', k)), criar('strong', null, `+${pct(v)}`));
+      ul.append(li);
+    });
+    return ul;
+  }
+
+  secaoBonus(z) {
+    if (z.bonus) {
+      const s = this.secao('Bônus da cidade', 'zp-bonus-secao');
+      const geral = criar('div', 'zp-bonus-geral');
+      geral.append(this.numero('Refino', `+${pct(z.bonus.refino)}`), this.numero('Fabricação', `+${pct(z.bonus.fabricacao)}`));
+      s.append(geral);
+      if (z.bonus.especial && Object.keys(z.bonus.especial).length) {
+        s.append(criar('p', 'zp-nota', 'Bônus extra desta cidade para:'), this.listaBonus(z.bonus.especial));
+      }
+      return s;
+    }
+    const preta = this.dados.cidades.bonus_zona_preta;
+    const b = z.cat === 'preta' && z.qualidade && preta && preta[BIOMA_JOGO[z.bioma]] && preta[BIOMA_JOGO[z.bioma]][z.qualidade];
+    if (!b) return null;
+    const s = this.secao('Bônus de refúgio nesta zona', 'zp-bonus-secao');
+    s.append(criar('p', 'zp-nota', 'Valores dos arquivos do jogo para refúgios (hideouts) construídos em zonas deste bioma e qualidade.'));
+    const geral = criar('div', 'zp-bonus-geral');
+    geral.append(this.numero('Refino', `+${pct(b.refino)}`));
+    if (b.fabricacao) geral.append(this.numero('Fabricação', `+${pct(b.fabricacao)}`));
+    s.append(geral);
+    if (b.especial && Object.keys(b.especial).length) s.append(this.listaBonus(b.especial));
+    return s;
+  }
+
+  numero(rotulo, valor) {
+    const d = criar('div', 'zp-numero');
+    d.append(criar('strong', null, valor), criar('span', null, rotulo));
+    return d;
+  }
+
+  // ---------------------------------------------------------------- criaturas
+  secaoCriaturas(z) {
+    const cr = z.criaturas || {};
+    if (!z.monstros && !cr.acampamentos && !cr.errantes) return null;
+    const s = this.secao('Criaturas', 'zp-criaturas');
+    const geral = criar('div', 'zp-bonus-geral');
+    if (z.monstros) geral.append(this.numero('Facção dos monstros', this.rotulo('monstros', z.monstros)));
+    if (cr.acampamentos) geral.append(this.numero('Acampamentos', String(cr.acampamentos)));
+    if (cr.errantes) geral.append(this.numero('Grupos errantes', String(cr.errantes)));
+    s.append(geral);
+    return s;
+  }
+
+  // ---------------------------------------------------------------- o que tem aqui
+  secaoConteudo(z) {
+    const p = this.textos.pontos;
+    const itens = [];
+    const d = z.dungeons || {};
+    if (d.grupo) itens.push([p.dungeon_grupo, d.grupo]);
+    if (d.solo) itens.push([p.dungeon_solo, d.solo]);
+    for (const [k, n] of Object.entries(z.locais || {})) itens.push([p[k] || k, n]);
+    const terr = (z.territorios || []).map((t) => `${this.rotulo('tipos_territorio', t.tipo)}: ${t.nome}`);
+    if (!itens.length && !terr.length) return null;
+    const s = this.secao('O que tem aqui', 'zp-conteudo');
+    if (itens.length) {
+      const ul = criar('ul', 'zp-bonus');
+      for (const [nome, n] of itens) {
+        const li = criar('li');
+        li.append(criar('span', null, nome), criar('strong', null, n > 1 ? `×${n}` : ''));
+        ul.append(li);
+      }
+      s.append(ul);
+    }
+    if (terr.length) {
+      const ul = criar('ul', 'zp-lista');
+      terr.forEach((t) => ul.append(criar('li', null, t)));
+      s.append(ul);
+    }
+    return s;
+  }
+
+  // ---------------------------------------------------------------- ideal para (regras simples, sem IA)
+  secaoIdeal(z) {
+    const ideal = this.textos.ideal;
+    const chips = [];   // [texto, motivo]
+    const cont = ideal.conteudo;
+    if (cont[z.cat]) chips.push([cont[z.cat], this.rotulo('categorias', z.cat)]);
+    for (const [r, tiers] of Object.entries(z.recursos || {})) {
+      const prof = ideal.recursos[r];
+      if (prof) chips.push([prof[0], `${this.rotulo('recursos', r)} ${faixa(tiers)}`]);
+    }
+    const ref = Object.keys(ideal.recursos).filter((r) => z.bonus && z.bonus.especial && z.bonus.especial[RECURSO_JOGO[r]] >= 0.4);
+    for (const r of ref) chips.push([ideal.recursos[r][1], `bônus de +${pct(z.bonus.especial[RECURSO_JOGO[r]])} nesta cidade`]);
+    const d = z.dungeons || {};
+    if (d.grupo) chips.push([cont.dungeon_grupo, `${d.grupo} na zona`]);
+    if (d.solo) chips.push([cont.dungeon_solo, `${d.solo} na zona`]);
+    const tipos = new Set((z.territorios || []).map((t) => t.tipo));
+    if (tipos.has('CASTLE')) chips.push([cont.castelo, 'tem castelo']);
+    if (tipos.has('WATCHTOWER')) chips.push([cont.torre, 'tem torre de vigia']);
+    if (z.cat !== 'cidade' && z.tier >= 7) chips.push([cont.tier_alto, `tier ${z.tier}`]);
+    if (!chips.length) return null;
+    const s = this.secao('Ideal para', 'zp-ideal');
+    const caixa = criar('div', 'zp-ideal-chips');
+    for (const [texto, motivo] of chips) {
+      const c = criar('span', 'zp-ideal-chip');
+      c.append(criar('strong', null, texto), criar('small', null, motivo));
+      caixa.append(c);
+    }
+    s.append(caixa);
+    return s;
+  }
+
+  // ---------------------------------------------------------------- vizinhas
+  secaoVizinhas(z) {
+    const viz = z.vizinhas.map((id) => this.mapa.zonas.get(id)).filter(Boolean)
+      .sort((a, b) => a.nome.localeCompare(b.nome));
+    if (!viz.length) return null;
+    const s = this.secao(`Zonas ligadas (${viz.length})`, 'zp-vizinhas');
+    const ul = criar('ul', 'zp-vizinhas-lista');
+    for (const v of viz) {
+      const li = criar('li');
+      const b = criar('button', 'zp-vizinha');
+      b.type = 'button';
+      b.append(criar('span', `albion-ponto cat-${v.cat}`), criar('span', null, v.nome),
+               criar('small', null, v.cat === 'cidade' ? 'Cidade' : `T${v.tier}`));
+      b.addEventListener('click', () => this.ir(v.id));
+      li.append(b);
+      ul.append(li);
+    }
+    s.append(ul);
+    return s;
+  }
+}

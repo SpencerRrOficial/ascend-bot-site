@@ -3,6 +3,7 @@
 
 import { carregar, normalizar } from './dados.js';
 import { Mapa } from './mapa.js';
+import { PainelZona } from './zona.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -30,7 +31,9 @@ async function iniciar() {
   const { meta, zonas, nomes } = dados;
   $('#carregando').hidden = true;
 
-  const mapa = new Mapa($('#mapa'), zonas, { aoSelecionar: (z) => mostrarFicha(z, nomes, mapa) });
+  let painel = null;
+  const mapa = new Mapa($('#mapa'), zonas, { aoSelecionar: (z) => mostrarFicha(z, painel) });
+  painel = new PainelZona($('#ficha'), dados, mapa);
   requestAnimationFrame(() => mapa.verTudo(false));
 
   montarFiltros(zonas, dados, mapa);
@@ -62,53 +65,18 @@ async function iniciar() {
   }
 }
 
-// ------------------------------------------------------------ ficha da zona (resumo; o painel completo é a etapa c)
+// ------------------------------------------------------------ painel da zona (zona.js) + link direto
 
 function rotulo(grupo, nomes, valor) {
   return (nomes[grupo] && nomes[grupo][valor]) || valor;
 }
 
-function mostrarFicha(z, nomes, mapa) {
-  const ficha = $('#ficha');
+function mostrarFicha(z, painel) {
   const url = new URL(location.href);
-  if (!z) {
-    ficha.hidden = true;
-    url.searchParams.delete('zona');
-    history.replaceState(null, '', url);
-    return;
-  }
-  url.searchParams.set('zona', z.id);
+  if (z) url.searchParams.set('zona', z.id); else url.searchParams.delete('zona');
   history.replaceState(null, '', url);
-
-  ficha.replaceChildren();
-  const topo = criar('div', 'albion-ficha-topo');
-  const titulo = criar('div');
-  titulo.append(criar('h2', null, z.nome));
-  const etiquetas = criar('div', 'albion-etiquetas');
-  etiquetas.append(criar('span', `albion-etiqueta cat-${z.cat}`, rotulo('categorias', nomes, z.cat)));
-  if (z.tier && z.cat !== 'cidade') etiquetas.append(criar('span', 'albion-etiqueta', `Tier ${z.tier}`));
-  if (z.bioma) etiquetas.append(criar('span', 'albion-etiqueta', rotulo('biomas', nomes, z.bioma)));
-  if (z.qualidade) etiquetas.append(criar('span', 'albion-etiqueta', `Qualidade ${z.qualidade.slice(1)}`));
-  titulo.append(etiquetas);
-  const fechar = criar('button', 'albion-fechar', '×');
-  fechar.type = 'button';
-  fechar.setAttribute('aria-label', 'Fechar');
-  fechar.addEventListener('click', () => mapa.selecionar(null));
-  topo.append(titulo, fechar);
-  ficha.append(topo);
-
-  const linhas = criar('dl', 'albion-ficha-linhas');
-  const linha = (rot, valor) => { if (!valor) return; linhas.append(criar('dt', null, rot), criar('dd', null, valor)); };
-  linha('Região', rotulo('continentes', nomes, z.continente));
-  if (z.recursos) {
-    linha('Recursos', Object.entries(z.recursos)
-      .map(([r, t]) => `${rotulo('recursos', nomes, r)} T${t[0]}${t.length > 1 ? '–T' + t[t.length - 1] : ''}`).join(' · '));
-  }
-  linha('Monstros', z.monstros && rotulo('monstros', nomes, z.monstros));
-  linha('Território de', z.dona && rotulo('faccoes', nomes, z.dona));
-  linha('Vizinhas', z.vizinhas.map((v) => mapa.zonas.get(v)?.nome).filter(Boolean).join(', '));
-  ficha.append(linhas);
-  ficha.hidden = false;
+  document.body.classList.toggle('zona-aberta', !!z);
+  painel.mostrar(z);
 }
 
 // ------------------------------------------------------------ filtros

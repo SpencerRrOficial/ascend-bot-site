@@ -1,0 +1,111 @@
+{
+  "_leia": "Textos do painel de cada zona, escritos pela equipe do Asky (rascunho para revisar). Pode editar à vontade; não mude as chaves. 'nivel' vai de 0 (seguro) a 4 (máximo).",
+  "risco": {
+    "cidade": {
+      "nivel": 0,
+      "titulo": "Seguro",
+      "pvp": "Sem combate entre jogadores dentro da cidade.",
+      "perda": "Nada se perde aqui.",
+      "dica": "Bom lugar para guardar itens no banco, vender no mercado e refinar ou fabricar com o bônus da cidade."
+    },
+    "azul": {
+      "nivel": 1,
+      "titulo": "Baixo",
+      "pvp": "Jogadores não podem atacar outros jogadores.",
+      "perda": "Se os monstros te derrotarem, você não perde a mochila nem o equipamento.",
+      "dica": "Ideal para começar, aprender as profissões e coletar sem medo."
+    },
+    "amarela": {
+      "nivel": 2,
+      "titulo": "Moderado",
+      "pvp": "Jogadores em modo hostil podem atacar, mas quem cai fica só nocauteado.",
+      "perda": "Ninguém leva o que você carrega, mas os itens perdem durabilidade.",
+      "dica": "Bom para coletar tiers médios com pouco risco de perder o que carrega."
+    },
+    "vermelha": {
+      "nivel": 3,
+      "titulo": "Alto",
+      "pvp": "Combate entre jogadores liberado para quem estiver em modo hostil.",
+      "perda": "Quem morre perde tudo o que carrega e o equipamento que está usando.",
+      "dica": "Recursos melhores, mas ande com equipamento que você aceita perder."
+    },
+    "preta": {
+      "nivel": 4,
+      "titulo": "Máximo",
+      "pvp": "Todo mundo pode atacar todo mundo, sem aviso.",
+      "perda": "Quem morre perde tudo o que carrega e o equipamento que está usando.",
+      "dica": "Onde estão os maiores tiers e as maiores recompensas. Leve mobilidade para fugir e use refúgios para guardar o que coletar."
+    }
+  },
+  "encantados": "Recursos encantados (.1, .2 e .3) aparecem a partir do tier 4. As chances abaixo vêm das tabelas do jogo para este tipo de zona.",
+  "ideal": {
+    "recursos": {
+      "fibra": [
+        "Coletor de fibra",
+        "Tecelão (refina fibra em tecido)"
+      ],
+      "couro": [
+        "Esfolador",
+        "Curtidor (refina couro bruto)"
+      ],
+      "madeira": [
+        "Lenhador",
+        "Carpinteiro (refina madeira em tábuas)"
+      ],
+      "minerio": [
+        "Minerador",
+        "Ferreiro (refina minério em barras)"
+      ],
+      "pedra": [
+        "Canteiro",
+        "Pedreiro (refina pedra em blocos)"
+      ]
+    },
+    "conteudo": {
+      "dungeon_grupo": "Dungeons em grupo",
+      "dungeon_solo": "Dungeons solo",
+      "castelo": "Disputa de castelos entre guildas",
+      "torre": "Disputa de territórios entre guildas",
+      "preta": "PvP aberto e caça a jogadores (gank)",
+      "vermelha": "PvP com perda total",
+      "amarela": "Coleta com risco controlado",
+      "azul": "Começar e coletar com segurança",
+      "cidade": "Comércio, banco, refino e fabricação",
+      "tier_alto": "Jogadores experientes (tier 7 ou mais)"
+    }
+  },
+  "pontos": {
+    "saida": "Saída para",
+    "banco": "Banco",
+    "mercado": "Mercado",
+    "mercado_negro": "Mercado negro",
+    "porto": "Porto",
+    "arena": "Arena",
+    "expedicao": "Expedições",
+    "mercador_ilhas": "Mercador de ilhas",
+    "temporada_gvg": "Temporada de guildas",
+    "posto_castelo": "Posto do castelo",
+    "portal_teleporte": "Portal de teleporte",
+    "portal_inferno": "Portal infernal",
+    "portal_cidade": "Portal da cidade",
+    "dungeon_corrompida": "Dungeon corrompida",
+    "dungeon_grupo": "Dungeon de grupo",
+    "dungeon_solo": "Dungeon solo",
+    "dungeon_elite": "Dungeon de elite",
+    "contrabandista": "Contrabandistas",
+    "recurso": "Área de recurso",
+    "recurso_estatico": "Recurso fixo",
+    "viagem_faccao": "Viagem da facção",
+    "posto_faccao": "Posto da facção",
+    "loja_faccao": "Loja da facção",
+    "recrutador": "Recrutador",
+    "posto": "Posto avançado",
+    "castelo": "Castelo",
+    "torre": "Torre de vigia",
+    "muro": "Muralha",
+    "portao": "Portão",
+    "mercado_contrabandista": "Mercado dos contrabandistas",
+    "covil_contrabandistas": "Covil dos contrabandistas"
+  },
+  "refino": "Cidade com bônus para refinar este recurso"
+}

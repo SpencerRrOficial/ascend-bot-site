@@ -15,15 +15,28 @@ export async function carregar() {
   const meta = await json(new URL('meta.json', DADOS), { cache: 'no-cache' });
   const v = encodeURIComponent(meta.impressao || meta.gerado_em || '');
   const arquivo = (pasta, nome) => json(new URL(`${nome}?v=${v}`, pasta));
-  const [zonas, avalon, cidades, faccoes, encantamento, nomes] = await Promise.all([
+  versao = v;
+  const [zonas, avalon, cidades, faccoes, encantamento, nomes, textosZonas] = await Promise.all([
     arquivo(DADOS, 'zonas.json'),
     arquivo(DADOS, 'avalon.json'),
     arquivo(DADOS, 'cidades.json'),
     arquivo(DADOS, 'faccoes.json'),
     arquivo(DADOS, 'encantamento.json'),
     json(new URL('nomes.json', TEXTOS), { cache: 'no-cache' }),
+    json(new URL('zonas.json', TEXTOS), { cache: 'no-cache' }),
   ]);
-  return { meta, zonas, avalon, cidades, faccoes, encantamento, nomes };
+  return { meta, zonas, avalon, cidades, faccoes, encantamento, nomes, textosZonas };
+}
+
+let versao = '';
+let minimapas = null;
+
+/** Mini mapas de todas as zonas: só baixa na primeira vez que alguém abre uma zona. */
+export function carregarMinimapas() {
+  if (!minimapas) {
+    minimapas = json(new URL(`minimapas.json?v=${versao}`, DADOS)).catch((erro) => { minimapas = null; throw erro; });
+  }
+  return minimapas;
 }
 
 /** Texto sem acentos e em minúsculas, para a busca. */

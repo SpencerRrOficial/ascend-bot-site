@@ -225,6 +225,86 @@ def partes_arquivo(arquivo):
     return info
 
 
+
+# ---------------------------------------------------------------- mini mapa de cada zona (coordenadas internas)
+
+MINI_MARCADORES = {
+    "Bank": "banco", "Blackmarket_Bank": "banco", "LevelMarker_Outland_Bank": "banco",
+    "Marketplace": "mercado", "Blackmarket": "mercado_negro", "Harbor": "porto", "Arena": "arena",
+    "Expedition": "expedicao", "IslandMerchant": "mercador_ilhas", "Icon_Gvg_Seasons": "temporada_gvg",
+    "Castle_Outpost": "posto_castelo", "outlands_teleportation_portal": "portal_teleporte",
+    "hell_gate": "portal_inferno", "hell_hellden_portal": "portal_inferno", "hell_dungeon_entrance": "portal_inferno",
+    "hell_corrupted_dungeon": "dungeon_corrompida", "dungeon_group": "dungeon_grupo", "dungeon_solo": "dungeon_solo",
+    "dungeon_elite": "dungeon_elite", "smuggler_marketplace": "contrabandista", "smuggler_trader": "contrabandista",
+    "LevelMarker_Smugglers_Den": "contrabandista", "WORLDMAP_MARKER_SMUGGLERS_DEN": "contrabandista",
+    "Ore": "recurso", "Hide": "recurso", "Wood": "recurso", "Fiber": "recurso", "Stone": "recurso",
+}
+MINI_PREFIXOS = [("Portal_Entrance_", "portal_cidade"), ("Portal_Exit_", "portal_cidade"),
+                 ("LevelMarker_Portal_", "portal_cidade"), ("fw_travel_", "viagem_faccao"), ("Outpost_", "posto_faccao"),
+                 ("LevelMarker_SR_", "recurso_estatico")]
+MINI_MUROS = {"TERRITORY_CASTLE_WALLS": "muro", "FW_TERRITORY_CASTLE_WALLS": "muro",
+              "TERRITORY_CASTLE_GATE": "portao", "FW_TERRITORY_CASTLE_GATE": "portao"}
+MINI_NPCS = [("FACTIONSTORE_", "loja_faccao"), ("TRADING_OUTPOST_SMUGGLER", "contrabandista"),
+             ("COMBATAGENT", "recrutador")]
+
+
+def minimapa(c, por_id, ignorados):
+    """Pontos dentro da zona, nas coordenadas do próprio jogo: [tipo, x, y, detalhe]."""
+    def xy(pos):
+        a = pos.split()
+        return round(float(a[0]), 1), round(float(a[1]), 1)
+    pontos, vistos = [], set()
+
+    def por(tipo, pos, detalhe=None):
+        if not pos:
+            return
+        x, y = xy(pos)
+        chave = (tipo, round(x / 4), round(y / 4))   # evita o mesmo ícone repetido no mesmo lugar
+        if chave in vistos:
+            return
+        vistos.add(chave)
+        pontos.append([tipo, x, y] + ([detalhe] if detalhe else []))
+
+    saidas = c.find("exits")
+    for e in (saidas if saidas is not None else []):
+        alvo = (e.get("targetid") or "").split("@")[-1]
+        tt = e.get("targettype")
+        if tt == "Cluster" and alvo in por_id:
+            por("saida", e.get("pos"), alvo)
+        elif tt == "DungeonGroup":
+            por("dungeon_grupo", e.get("pos"))
+        elif tt == "DungeonSolo":
+            por("dungeon_solo", e.get("pos"))
+    for m in c.iter("marker"):
+        t = m.get("type") or ""
+        tipo = MINI_MARCADORES.get(t) or MINI_MUROS.get(t)
+        detalhe = None
+        if not tipo:
+            for pre, nome in MINI_PREFIXOS:
+                if t.startswith(pre):
+                    tipo, detalhe = nome, t[len(pre):].lower()
+                    break
+        elif tipo == "recurso":
+            detalhe = RECURSOS.get(t.lower().replace("stone", "rock"), t.lower())
+        if tipo:
+            por(tipo, m.get("pos"), detalhe)
+    for t in c.iter("territory"):
+        por("castelo" if t.get("territorytype") == "CASTLE" else "torre", t.get("center"), t.get("name"))
+    for q in c.iter("questgiver"):
+        for pre, nome in MINI_NPCS:
+            if (q.get("type") or "").startswith(pre):
+                por(nome, q.get("pos"), (q.get("type") or "")[len(pre):].strip("_").lower() or None)
+                break
+    for o in c.iter("outpost"):
+        por("posto", o.get("pos"))
+    for mp in c.iter("marketplace"):
+        por("mercado", mp.get("pos"))
+
+    def par(nome, padrao):
+        return [float(v) for v in (c.get(nome) or padrao).split()]
+    return {"min": par("minimapBoundsMin", "-415 -415"), "max": par("minimapBoundsMax", "415 415"), "p": pontos}
+
+
 # ---------------------------------------------------------------- transformação
 
 def montar(pasta, avisos, a_confirmar):
@@ -237,6 +317,7 @@ def montar(pasta, avisos, a_confirmar):
     por_id = {c.get("id"): c for c in todos}
 
     zonas, avalon = [], []
+    minimapas = {}
     ignorados = collections.Counter()
     sem_modelo, tipos_novos = [], collections.Counter()
 
@@ -353,6 +434,7 @@ def montar(pasta, avisos, a_confirmar):
             zona["territorios"] = terr
         if c.get("id") in bonus:
             zona["bonus"] = bonus[c.get("id")]
+        minimapas[c.get("id")] = minimapa(c, por_id, ignorados)
         zonas.append(zona)
 
     # Distância (em zonas) até cada cidade que tem bônus de refino, pelas saídas.
@@ -415,6 +497,9 @@ def montar(pasta, avisos, a_confirmar):
         "Bioma 'MN' no nome dos arquivos das zonas tratado como Montanha (os modelos de recursos usam 'MT').",
         "Formato das zonas no mapa: o jogo só informa o centro e o tamanho de cada zona; o contorno e a costa são desenhados pelo site.",
         "Baús: os arquivos do mundo não dizem onde ficam os baús de cada zona.",
+        "Bônus da Zona Preta por bioma e qualidade: o arquivo do jogo não diz a quem se aplica; o site mostra como "
+        "bônus de refúgios (hideouts) construídos na zona.",
+        "Mini mapa das cidades: enquadrado só na parte com pontos, porque a área informada pelo jogo é bem maior.",
         "Posição de castelos, torres, dungeons, portais e estradas dentro de cada zona: aproximada. O jogo dá a "
         "posição dentro da zona; o giro até o mapa do mundo foi calibrado pelas saídas (erro médio de ~23°).",
     ])
@@ -423,6 +508,12 @@ def montar(pasta, avisos, a_confirmar):
         "zonas": zonas, "avalon": avalon, "cidades": cidades, "faccoes": faccoes,
         "encantamento": enc, "bonus_zona_preta": bonus_preta,
         "marcadores_ignorados": dict(ignorados.most_common()),
+        "minimapas": {
+            "zonas": minimapas,
+            # nome de todo lugar para onde alguma saída leva (inclusive mercados, salões e covis fora do mapa)
+            "nomes": {p[3]: por_id[p[3]].get("displayname") for m in minimapas.values() for p in m["p"]
+                      if p[0] == "saida" and p[3] in por_id},
+        },
     }
 
 
@@ -549,6 +640,7 @@ def main():
         gravar("cidades.json", {"cidades": dados["cidades"], "bonus_zona_preta": dados["bonus_zona_preta"]}),
         gravar("faccoes.json", dados["faccoes"]),
         gravar("encantamento.json", dados["encantamento"]),
+        gravar("minimapas.json", dados["minimapas"]),
     ]
 
     # A data de importação só muda quando algum dado mudou de verdade.

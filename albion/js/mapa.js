@@ -272,9 +272,11 @@ export class Mapa {
     if (!z) return;
     const { w: largura, h: altura } = this.tela();
     const w = this.limites.w / 5, h = w * altura / largura;
-    // no celular a ficha cobre a parte de baixo: sobe um pouco a zona
-    const desloca = largura < 900 ? h * 0.18 : 0;
-    this.irPara({ x: z.x - w / 2, y: -z.y - h / 2 + desloca, w, h }, animar);
+    // o painel da zona cobre a parte de baixo (celular) ou a direita (computador): a zona fica na parte livre
+    const computador = window.innerWidth >= 900;
+    const desloca = computador ? 0 : h * 0.24;
+    const lado = computador ? Math.min(237, largura * 0.3) * w / largura : 0;
+    this.irPara({ x: z.x - w / 2 + lado, y: -z.y - h / 2 + desloca, w, h }, animar);
   }
 
   // ------------------------------------------------------------ seleção e filtros

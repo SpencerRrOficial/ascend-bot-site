@@ -39,6 +39,7 @@ function distBorda(poligono, x, y) {
 
 /** Sorteia até `n` lugares dentro da zona, longe da borda, do rótulo central e uns dos outros. */
 function lugares(z, poligono, n, { folga = 1.2, centro = 3.2, entre = 1.6, tentativas = 14 } = {}) {
+  n = Math.round(n * (z.densidade || 1));
   const r = sorteio(z.id + n);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const [x, y] of poligono) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -59,7 +60,7 @@ function circulo(x, y, r) {
 
 // ------------------------------------------------------------ desenhos de cada bioma
 
-const BIOMAS = {
+export const BIOMAS = {
   floresta(z, pol, out) {
     for (const p of lugares(z, pol, 26, { entre: 1.5, folga: 1 })) {
       const r = 1.05 * p.s;
@@ -110,7 +111,7 @@ const BIOMAS = {
 
 // ------------------------------------------------------------ pontos de interesse (posição vinda dos dados)
 
-const ICONES = {
+export const ICONES = {
   // cada desenho é feito numa caixa de -1 a 1 e depois posicionado e escalado
   castelo: 'M-1 1V-.25H-.7V-.65H-.38V-.25H-.16V-.65H.16V-.25H.38V-.65H.7V-.25H1V1ZM-.25 1V.4Q0 .1 .25 .4V1Z',
   torre: 'M-.42 1V-.35H-.6V-.85H-.25V-.6H0V-.85H.25V-.6H.6V-.35H.42V1Z',
@@ -126,7 +127,7 @@ export const NOMES_PONTOS = {
   dungeon_solo: 'Dungeon solo', portal_teleporte: 'Portal de teleporte', portal_inferno: 'Portal do inferno',
   covil_contrabandistas: 'Covil dos contrabandistas',
 };
-const TAMANHO = { castelo: 1.35, torre: 1.05, posto_castelo: 0.9, dungeon_grupo: 1, dungeon_solo: 0.85,
+export const TAMANHO = { castelo: 1.35, torre: 1.05, posto_castelo: 0.9, dungeon_grupo: 1, dungeon_solo: 0.85,
                   portal_teleporte: 1, portal_inferno: 1, covil_contrabandistas: 0.9 };
 
 // ------------------------------------------------------------ montagem
@@ -135,9 +136,17 @@ const TAMANHO = { castelo: 1.35, torre: 1.05, posto_castelo: 0.9, dungeon_grupo:
  * Devolve os caminhos da paisagem e dos pontos, prontos para virar <path>.
  * zonas: as do zonas.json. Coordenadas da tela: (x, -y).
  */
+export function novaSaida() {
+  return { arvSombra: [], arvCopa: [], arvLuz: [], agua: [], junco: [], capim: [], arbusto: [],
+           colina: [], colinaLuz: [], pedra: [], monte: [], monteSombra: [], neve: [], estrada: [] };
+}
+
+export function juntar(out) {
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.join('')]));
+}
+
 export function desenharPaisagem(zonas) {
-  const out = { arvSombra: [], arvCopa: [], arvLuz: [], agua: [], junco: [], capim: [], arbusto: [],
-                colina: [], colinaLuz: [], pedra: [], monte: [], monteSombra: [], neve: [], estrada: [] };
+  const out = novaSaida();
   const pontos = [];
   for (const z of zonas) {
     const pol = z.forma.map(([x, y]) => [x, -y]);
@@ -156,6 +165,5 @@ export function desenharPaisagem(zonas) {
       pontos.push({ t: 'cidade', zona: z, x: z.x, y: z.y, d: ICONES.castelo, transform: `translate(${f(z.x)} ${f(-z.y - 2.8)}) scale(2.4)` });
     }
   }
-  const caminhos = Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.join('')]));
-  return { caminhos, pontos };
+  return { caminhos: juntar(out), pontos };
 }
