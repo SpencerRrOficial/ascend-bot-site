@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.discordapp.com https://render.albiononline.com data:; connect-src 'self' https://painel.askybotoficial.com.br; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mapa do Albion — Asky</title>
+  <meta name="description" content="Mapa interativo do mundo do Albion Online em português: zonas, tiers, biomas, recursos e facções, com dados tirados dos arquivos do jogo.">
+  <meta name="theme-color" content="#0a1430">
+  <link rel="canonical" href="https://askybotoficial.com.br/albion/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Asky">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Mapa do Albion — Asky">
+  <meta property="og:description" content="Mapa interativo do mundo do Albion Online em português, feito pelo Asky.">
+  <meta property="og:url" content="https://askybotoficial.com.br/albion/">
+  <meta property="og:image" content="https://askybotoficial.com.br/asky-compartilhar.png">
+  <link rel="icon" href="/asky.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/asky-icone.png">
+  <link rel="preload" href="/fontes/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/estilo.css">
+  <link rel="stylesheet" href="/festas.css">
+  <link rel="stylesheet" href="/albion/css/albion.css">
+</head>
+<body class="pagina-albion">
+  <header class="cabecalho">
+    <div class="dentro">
+      <a class="logo" href="/"><img src="/asky.svg" data-asky alt=""><span><b>ASKY</b></span></a>
+      <nav class="menu-site" aria-label="Menu">
+        <a href="/#sistemas">Sistemas</a>
+        <a href="/#planos">Planos</a>
+        <a href="/comandos.html">Comandos</a>
+        <a href="/albion/" aria-current="page">Albion</a>
+        <a href="/novidades.html">Novidades</a>
+      </nav>
+      <div class="acoes">
+        <a class="botao pequeno" data-painel href="#">Painel</a>
+        <a class="botao ouro pequeno" data-adicionar href="#">Adicionar ao Discord</a>
+      </div>
+      <button class="abrir-menu" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main class="albion" id="albion">
+    <div class="albion-barra">
+      <h1>Mapa do <span>Albion</span></h1>
+      <div class="albion-busca" role="search">
+        <label class="sr" for="busca">Buscar zona pelo nome</label>
+        <input id="busca" type="search" placeholder="Buscar zona ou cidade…" autocomplete="off" spellcheck="false"
+               role="combobox" aria-expanded="false" aria-controls="resultados" aria-autocomplete="list">
+        <ul id="resultados" class="albion-resultados" role="listbox" hidden></ul>
+      </div>
+      <div class="albion-botoes">
+        <button type="button" class="albion-botao" id="abrir-filtros" aria-controls="filtros" aria-expanded="false">
+          Filtros <span class="albion-contador" id="contador-filtros" hidden></span>
+        </button>
+        <button type="button" class="albion-botao" id="abrir-avalon" aria-controls="avalon" aria-expanded="false">Avalon</button>
+      </div>
+    </div>
+
+    <div class="albion-corpo">
+      <aside class="albion-filtros" id="filtros" aria-label="Filtros do mapa">
+        <div class="albion-gaveta-topo">
+          <strong>Filtros</strong>
+          <button type="button" class="albion-fechar" data-fechar="filtros" aria-label="Fechar filtros">×</button>
+        </div>
+        <div id="grupos-filtro"></div>
+        <div class="albion-filtros-fim">
+          <span id="total-visiveis" aria-live="polite"></span>
+          <button type="button" class="albion-link" id="limpar-filtros">Limpar filtros</button>
+        </div>
+      </aside>
+
+      <div class="albion-mapa" id="area-mapa">
+        <svg id="mapa" class="albion-svg" role="application" aria-label="Mapa do mundo do Albion. Arraste para mover, use a pinça ou a roda do mouse para dar zoom e toque numa zona para ver os detalhes."></svg>
+        <p class="albion-carregando" id="carregando">Carregando o mapa…</p>
+        <div class="albion-zoom" aria-label="Zoom">
+          <button type="button" data-zoom="mais" aria-label="Aproximar">+</button>
+          <button type="button" data-zoom="menos" aria-label="Afastar">−</button>
+          <button type="button" data-zoom="tudo" aria-label="Ver o mapa inteiro">⤢</button>
+        </div>
+        <ul class="albion-legenda" aria-label="Legenda">
+          <li class="albion-modo" role="group" aria-label="Cores do mapa">
+            <button type="button" data-modo="terreno" aria-pressed="true">Terreno</button>
+            <button type="button" data-modo="perigo" aria-pressed="false">Perigo</button>
+          </li>
+          <li data-legenda="terreno"><i class="bio-floresta"></i>Floresta</li>
+          <li data-legenda="terreno"><i class="bio-pantano"></i>Pântano</li>
+          <li data-legenda="terreno"><i class="bio-estepe"></i>Estepe</li>
+          <li data-legenda="terreno"><i class="bio-terras_altas"></i>Terras Altas</li>
+          <li data-legenda="terreno"><i class="bio-montanha"></i>Montanha</li>
+          <li data-legenda="terreno"><i class="borda-perigo"></i>Borda = perigo</li>
+          <li data-legenda="perigo"><i class="cor-azul"></i>Azul</li>
+          <li data-legenda="perigo"><i class="cor-amarela"></i>Amarela</li>
+          <li data-legenda="perigo"><i class="cor-vermelha"></i>Vermelha</li>
+          <li data-legenda="perigo"><i class="cor-preta"></i>Preta</li>
+          <li data-legenda="perigo"><i class="cor-cidade"></i>Cidade</li>
+        </ul>
+        <section class="albion-ficha" id="ficha" aria-live="polite" hidden></section>
+      </div>
+    </div>
+
+    <section class="albion-avalon" id="avalon" aria-label="Estradas de Avalon" hidden>
+      <div class="albion-gaveta-topo">
+        <div>
+          <strong>Estradas de Avalon</strong>
+          <p>No jogo, as estradas se ligam de forma aleatória e mudam com o tempo, por isso elas não têm lugar fixo no mapa.</p>
+        </div>
+        <button type="button" class="albion-fechar" data-fechar="avalon" aria-label="Fechar Avalon">×</button>
+      </div>
+      <div class="albion-avalon-filtros">
+        <label class="sr" for="busca-avalon">Buscar estrada</label>
+        <input id="busca-avalon" type="search" placeholder="Buscar estrada…" autocomplete="off" spellcheck="false">
+        <div id="tiers-avalon" class="albion-chips" role="group" aria-label="Tier"></div>
+      </div>
+      <p class="albion-suave" id="total-avalon"></p>
+      <ul class="albion-lista-avalon" id="lista-avalon"></ul>
+    </section>
+
+    <footer class="albion-rodape">
+      <p id="data-dados">Dados do jogo: carregando…</p>
+      <details id="a-confirmar" hidden>
+        <summary>O que ainda está a confirmar</summary>
+        <ul></ul>
+      </details>
+      <p class="albion-aviso-legal">Asky não é afiliado, endossado ou patrocinado pela Sandbox Interactive GmbH. Albion Online é marca registrada da Sandbox Interactive GmbH.</p>
+    </footer>
+  </main>
+
+  <script src="/site.js" defer></script>
+  <script src="/festas.js" defer></script>
+  <script type="module" src="/albion/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{
+  "_leia": "Nomes em português que o site mostra para os códigos dos dados do jogo. Escritos pela equipe do Asky: pode editar à vontade. Não mude as chaves (o texto antes dos dois-pontos).",
+  "categorias": {
+    "azul": "Zona azul",
+    "amarela": "Zona amarela",
+    "vermelha": "Zona vermelha",
+    "preta": "Zona preta",
+    "cidade": "Cidade"
+  },
+  "biomas": {
+    "pantano": "Pântano",
+    "floresta": "Floresta",
+    "terras_altas": "Terras Altas",
+    "montanha": "Montanha",
+    "estepe": "Estepe",
+    "nevoas": "Névoas",
+    "estradas": "Estradas de Avalon"
+  },
+  "continentes": {
+    "real": "Continente Real",
+    "preta": "Zona Preta (Outlands)"
+  },
+  "recursos": {
+    "fibra": "Fibra",
+    "couro": "Couro",
+    "madeira": "Madeira",
+    "minerio": "Minério",
+    "pedra": "Pedra"
+  },
+  "faccoes": {
+    "terras_altas": "Terras Altas (Martlock)",
+    "estepe": "Estepe (Bridgewatch)",
+    "floresta": "Floresta (Lymhurst)",
+    "montanha": "Montanha (Fort Sterling)",
+    "pantano": "Pântano (Thetford)",
+    "caerleon": "Caerleon"
+  },
+  "monstros": {
+    "guardioes": "Guardiões",
+    "morgana": "Morgana",
+    "mortos_vivos": "Mortos-vivos",
+    "hereges": "Hereges",
+    "avalonianos": "Avalonianos"
+  },
+  "tipos_avalon": {
+    "TUNNEL_ROYAL": "Estrada ligada ao Continente Real",
+    "TUNNEL_ROYAL_RED": "Estrada ligada ao Continente Real (vermelha)",
+    "TUNNEL_LOW": "Estrada",
+    "TUNNEL_MEDIUM": "Estrada (média)",
+    "TUNNEL_HIGH": "Estrada (alta)",
+    "TUNNEL_DEEP": "Estrada profunda",
+    "TUNNEL_DEEP_RAID": "Estrada profunda (raide)",
+    "TUNNEL_BLACK_LOW": "Estrada ligada à Zona Preta",
+    "TUNNEL_BLACK_MEDIUM": "Estrada ligada à Zona Preta (média)",
+    "TUNNEL_BLACK_HIGH": "Estrada ligada à Zona Preta (alta)",
+    "TUNNEL_HIDEOUT": "Estrada com espaço para refúgio",
+    "TUNNEL_HIDEOUT_DEEP": "Estrada profunda com espaço para refúgio"
+  }
+}

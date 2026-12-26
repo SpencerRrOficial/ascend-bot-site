@@ -13,6 +13,8 @@ Regra: nada aqui é inventado. Todo número sai dos arquivos do jogo. O que depe
 import argparse
 import collections
 import datetime
+import hashlib
+import math
 import json
 import sys
 import urllib.error
@@ -57,7 +59,12 @@ MARCADORES = {
     "outlands_teleportation_portal": "portal_teleporte", "hell_hellden_portal": "portal_inferno",
     "IslandMerchant": "mercador_ilhas", "Icon_Gvg_Seasons": "temporada_gvg",
 }
-CIDADES_REFINO = None  # preenchido com as cidades que têm bônus em craftingmodifiers
+CIDADES_REFINO = None
+# Marcadores que viram ícone no mapa (os castelos vêm dos territórios, com nome).
+PONTOS_NO_MAPA = {"posto_castelo", "portal_teleporte", "portal_inferno", "covil_contrabandistas"}
+# As coordenadas de dentro de cada zona ficam giradas em relação ao mapa do mundo (câmera do jogo).
+# Calibrado comparando as saídas de cada zona com a direção das vizinhas: ~317°, erro médio ~23°.
+GIRO_LOCAL = 317.5  # preenchido com as cidades que têm bônus em craftingmodifiers
 
 
 def categoria(tipo):
@@ -265,6 +272,7 @@ def montar(pasta, avisos, a_confirmar):
             "qualidade": arq.get("qualidade"), "monstros": MONSTROS.get(arq.get("monstros")),
             "dona": FACCOES.get(c.get("defaultfaction")) if c.get("defaultfaction") else None,
             "x": x, "y": y, "encantamento": c.get("rareresourcedistribution"),
+            "tamanho": round(math.sqrt(math.prod(float(v) for v in (c.get("size") or "930 930").split()))),
         }
 
         # Recursos e criaturas: modelo pelo tier, bioma, continente e tipo da zona.
@@ -284,10 +292,24 @@ def montar(pasta, avisos, a_confirmar):
 
         # Saídas: zonas vizinhas e entradas de dungeon.
         vizinhas, dungeons = [], collections.Counter()
+        ox, oy = (float(v) for v in (c.get("origin") or "-465 -465").split())
+        sx, sy = (float(v) for v in (c.get("size") or "930 930").split())
+
+        def local(pos):
+            """Posição dentro da zona -> (-1..1, -1..1) a partir do centro."""
+            px, py = (float(v) for v in pos.split()[:2])
+            return ((px - (ox + sx / 2)) / (max(sx, sy) / 2), (py - (oy + sy / 2)) / (max(sx, sy) / 2))
+
+        pontos = []
         saidas = c.find("exits")
         for e in (saidas if saidas is not None else []):
             alvo = (e.get("targetid") or "").split("@")[-1]
             tt = e.get("targettype")
+            if e.get("pos"):
+                if tt == "Cluster" and alvo in por_id and por_id[alvo].get("worldmapposition"):
+                    pontos.append(("saida", local(e.get("pos")), None))
+                elif tt in ("DungeonGroup", "DungeonSolo"):
+                    pontos.append(("dungeon_grupo" if tt == "DungeonGroup" else "dungeon_solo", local(e.get("pos")), None))
             if tt == "Cluster" and alvo in por_id and por_id[alvo].get("worldmapposition"):
                 if alvo not in vizinhas:
                     vizinhas.append(alvo)
@@ -308,6 +330,8 @@ def montar(pasta, avisos, a_confirmar):
                 continue
             if t in MARCADORES:
                 marc[MARCADORES[t]] += 1
+                if MARCADORES[t] in PONTOS_NO_MAPA and m.get("pos"):
+                    pontos.append((MARCADORES[t], local(m.get("pos")), None))
             elif t.startswith("LevelMarker_SR_"):
                 # ex.: LevelMarker_SR_T56_Ore -> área de recurso estático T5–T6 de minério
                 _, _, faixa, rec = t.split("_", 3)
@@ -320,6 +344,11 @@ def montar(pasta, avisos, a_confirmar):
             zona["recurso_estatico"] = sorted(recurso_estatico)
 
         terr = [{"nome": t.get("name"), "tipo": t.get("territorytype")} for t in c.iter("territory")]
+        for t in c.iter("territory"):
+            if t.get("center"):
+                tipo_t = "castelo" if t.get("territorytype") == "CASTLE" else "torre"
+                pontos.append((tipo_t, local(t.get("center")), t.get("name")))
+        zona["_pontos"] = pontos
         if terr:
             zona["territorios"] = terr
         if c.get("id") in bonus:
@@ -384,8 +413,10 @@ def montar(pasta, avisos, a_confirmar):
         "Chance de encantado: nas tabelas do jogo, a linha sem número de tier foi tratada como a regra dos "
         "tiers que não aparecem listados.",
         "Bioma 'MN' no nome dos arquivos das zonas tratado como Montanha (os modelos de recursos usam 'MT').",
-        "Formato das zonas no mapa: o jogo só informa o ponto central de cada zona; o contorno é gerado pelo site.",
+        "Formato das zonas no mapa: o jogo só informa o centro e o tamanho de cada zona; o contorno e a costa são desenhados pelo site.",
         "Baús: os arquivos do mundo não dizem onde ficam os baús de cada zona.",
+        "Posição de castelos, torres, dungeons, portais e estradas dentro de cada zona: aproximada. O jogo dá a "
+        "posição dentro da zona; o giro até o mapa do mundo foi calibrado pelas saídas (erro médio de ~23°).",
     ])
 
     return {
@@ -395,11 +426,96 @@ def montar(pasta, avisos, a_confirmar):
     }
 
 
+# ---------------------------------------------------------------- contorno das zonas no mapa
+
+RAIO_ZONA = 13.5   # alcance máximo de uma zona de tamanho comum a partir do centro (unidades do mapa do jogo)
+TAMANHO_COMUM = 930.0  # lado (em metros do jogo) da zona mais comum; zonas maiores ganham célula maior
+
+
+def recortar(poligono, ponto, normal):
+    """Mantém a parte do polígono onde (v - ponto) · normal <= 0 (Sutherland–Hodgman)."""
+    def lado(v):
+        return (v[0] - ponto[0]) * normal[0] + (v[1] - ponto[1]) * normal[1]
+    saida = []
+    for i, atual in enumerate(poligono):
+        anterior = poligono[i - 1]
+        la, lb = lado(anterior), lado(atual)
+        if lb <= 0:
+            if la > 0:
+                t = la / (la - lb)
+                saida.append((anterior[0] + t * (atual[0] - anterior[0]), anterior[1] + t * (atual[1] - anterior[1])))
+            saida.append(atual)
+        elif la <= 0:
+            t = la / (la - lb)
+            saida.append((anterior[0] + t * (atual[0] - anterior[0]), anterior[1] + t * (atual[1] - anterior[1])))
+    return saida
+
+
+def desenhar_formas(zonas):
+    """Célula de cada zona, encostada nas vizinhas, com o tamanho proporcional ao da zona no jogo.
+
+    É um diagrama de potência (Voronoi com pesos): a divisa entre duas zonas fica mais perto da menor.
+    Nas bordas do continente a célula termina num arco, formando a costa. O jogo só informa o centro e o
+    tamanho de cada zona; o contorno é nosso."""
+    lados = 32
+    for z in zonas:
+        z["_r"] = RAIO_ZONA * min(max(z.get("tamanho", TAMANHO_COMUM) / TAMANHO_COMUM, 0.8), 1.25)
+    for z in zonas:
+        x, y, r = z["x"], z["y"], z["_r"]
+        poligono = [(x + r * math.cos(2 * math.pi * i / lados), y + r * math.sin(2 * math.pi * i / lados))
+                    for i in range(lados)]
+        for o in zonas:
+            if o is z:
+                continue
+            dx, dy = o["x"] - x, o["y"] - y
+            d = math.hypot(dx, dy)
+            if d == 0 or d > r + o["_r"]:
+                continue
+            a = (d * d + r * r - o["_r"] ** 2) / (2 * d)   # distância do centro até a divisa
+            poligono = recortar(poligono, (x + dx / d * a, y + dy / d * a), (dx, dy))
+            if not poligono:
+                break
+        z["forma"] = [[round(px, 1), round(py, 1)] for px, py in poligono]
+        posicionar_pontos(z, poligono)
+    for z in zonas:
+        del z["_r"]
+
+
+def dentro(poligono, px, py):
+    """Ponto dentro do polígono (raio cruzando as arestas)."""
+    d = False
+    for i, (ax, ay) in enumerate(poligono):
+        bx, by = poligono[i - 1]
+        if (ay > py) != (by > py) and px < (bx - ax) * (py - ay) / (by - ay) + ax:
+            d = not d
+    return d
+
+
+def posicionar_pontos(z, poligono):
+    """Leva castelos, dungeons, portais e saídas de estrada para o mapa do mundo (posição aproximada)."""
+    giro = math.radians(GIRO_LOCAL)
+    cg, sg = math.cos(giro), math.sin(giro)
+    alcance = z["_r"] * 0.82
+    saida = []
+    for tipo, (lx, ly), nome in z.pop("_pontos", []):
+        wx, wy = lx * cg - ly * sg, lx * sg + ly * cg
+        f = 1.0
+        while f > 0.2 and not dentro(poligono, z["x"] + wx * alcance * f, z["y"] + wy * alcance * f):
+            f -= 0.08   # se cair fora da célula, puxa para dentro
+        ponto = {"t": tipo, "x": round(z["x"] + wx * alcance * f, 1), "y": round(z["y"] + wy * alcance * f, 1)}
+        if nome:
+            ponto["nome"] = nome
+        saida.append(ponto)
+    if saida:
+        z["pontos"] = saida
+
+
 def gravar(nome, dados):
     caminho = SAIDA / nome
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
     caminho.write_text(texto, encoding="utf-8")
     print(f"  gravado  albion/dados/{nome} ({len(texto.encode()) // 1024} KB)")
+    return texto
 
 
 def main():
@@ -424,17 +540,35 @@ def main():
     print("Transformando...")
     dados = montar(pasta, avisos, a_confirmar)
 
+    desenhar_formas(dados["zonas"])
+
     SAIDA.mkdir(parents=True, exist_ok=True)
-    gravar("zonas.json", dados["zonas"])
-    gravar("avalon.json", dados["avalon"])
-    gravar("cidades.json", {"cidades": dados["cidades"], "bonus_zona_preta": dados["bonus_zona_preta"]})
-    gravar("faccoes.json", dados["faccoes"])
-    gravar("encantamento.json", dados["encantamento"])
+    textos = [
+        gravar("zonas.json", dados["zonas"]),
+        gravar("avalon.json", dados["avalon"]),
+        gravar("cidades.json", {"cidades": dados["cidades"], "bonus_zona_preta": dados["bonus_zona_preta"]}),
+        gravar("faccoes.json", dados["faccoes"]),
+        gravar("encantamento.json", dados["encantamento"]),
+    ]
+
+    # A data de importação só muda quando algum dado mudou de verdade.
+    impressao = hashlib.sha256("".join(textos).encode()).hexdigest()[:16]
+    gerado_em = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    anterior = SAIDA / "meta.json"
+    if anterior.exists():
+        try:
+            velho = json.loads(anterior.read_text(encoding="utf-8"))
+            if velho.get("impressao") == impressao:
+                gerado_em = velho["gerado_em"]
+                print("  (nenhum dado mudou desde a última importação)")
+        except (ValueError, KeyError):
+            pass
 
     contagem = collections.Counter(z["cat"] for z in dados["zonas"])
     meta = {
         "versao_script": VERSAO_SCRIPT,
-        "gerado_em": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "impressao": impressao,
+        "gerado_em": gerado_em,
         "fonte": {"repositorio": REPO, **fonte},
         "contagem": {**dict(contagem), "avalon": len(dados["avalon"]), "cidades_com_bonus": len(dados["cidades"])},
         "a_confirmar": a_confirmar,
