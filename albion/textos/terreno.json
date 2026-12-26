@@ -1,0 +1,42 @@
+{
+  "_leia": "Nomes em português para o terreno das zonas (mini mapa). Rascunho do Asky: pode editar à vontade, sem mudar as chaves.",
+  "palavras_criaturas": {
+    "MORGANA": "Morgana", "UNDEAD": "Morto-vivo", "KEEPER": "Guardião", "HERETIC": "Herege", "AVALON": "Avaloniano",
+    "VETERAN": "veterano", "ELITE": "elite", "SOLO": "solo", "UNPROVEN": "iniciante", "CHAMPION": "campeão",
+    "MINIBOSS": "chefe menor", "BOSS": "chefe", "WORLD": "do mundo", "DAILY": "diário", "ROAMING": "errante",
+    "STANDARD": "", "MOB": "", "NO": "", "T1": "", "T2": "", "T5": "", "T6": "", "T7": "", "T8": "", "TUT": "", "TUTORIAL": "",
+    "OUTLAND": "", "Steppe": "", "Swamp": "", "MALE": "", "FEMALE": "",
+    "ARCHER": "arqueiro", "AXE": "", "THROWER": "", "AXETHROWER": "arremessador de machado", "BALLISTA": "balista",
+    "BEAR": "urso", "BERSERK": "berserker", "BLOODHOUND": "cão de caça", "BRAWLER": "brigão", "CHEST": "guarda do baú",
+    "CROSSBOWMAN": "besteiro", "CULTIST": "cultista", "DESERTWOLF": "lobo do deserto", "DRUID": "druida",
+    "EARTHCHILD": "filho da terra", "GHOUL": "carniçal", "GIANT": "gigante", "GIANTSTAG": "cervo gigante",
+    "GUARD": "guarda", "HEALER": "curandeiro", "INFESTOR": "infestador", "KNIGHT": "cavaleiro", "MAGE": "mago",
+    "MAMMOTH": "mamute", "MORTAR": "morteiro", "PULLER": "puxador", "RAT": "rato", "RAVEN": "corvo",
+    "RECRUIT": "recruta", "SCAVENGER": "saqueador", "SHADE": "sombra", "SHAMAN": "xamã", "SKELETON": "esqueleto",
+    "SOLDIER": "soldado", "TANK": "defensor", "THIEF": "ladrão", "TOAD": "sapo", "TOWER": "da torre",
+    "TRASH": "comum", "WOODGATHERER": "lenhador", "WORKER": "trabalhador"
+  },
+  "servicos": {
+    "T1_BANK": "Banco", "T1_BANK_PORTAL": "Banco", "MARKETPLACE": "Mercado", "MARKETPLACE_PORTAL": "Mercado",
+    "MARKETPLACE_BLACKBANK": "Mercado", "BLACKMARKET": "Mercado negro", "T8_MELDBUILDING": "Fusão de itens",
+    "T8_MELDBUILDING_PORTAL": "Fusão de itens", "CENTER_CITY_MELDBUILDING": "Fusão de itens",
+    "VANITY_STORE": "Loja de aparência", "CENTER_CITY_VANITY_STORE": "Loja de aparência",
+    "REPAIRSHOP": "Oficina de reparo", "REPAIRSHOP_PORTAL": "Oficina de reparo", "REPAIRSHOP_OUTPOST": "Oficina de reparo",
+    "CENTER_CITY_REPAIRSHOP": "Oficina de reparo", "ARENA_AGENCY": "Arena", "CENTER_CITY_ARENA_AGENCY": "Arena",
+    "FACTION_TRADER": "Loja da facção", "CENTER_CITY_FACTION_TRADER": "Loja da facção",
+    "SEASONS_STORE": "Loja da temporada", "SEASONS_STORE_PORTAL": "Loja da temporada", "CENTER_CITY_SEASONS_STORE": "Loja da temporada",
+    "FARMING_MERCHANT": "Mercador de fazenda", "T3_WEAVINGMILL": "Tecelagem (refino de fibra)", "T3_TANNERY": "Curtume (refino de couro)",
+    "T3_SMELTER": "Fundição (refino de minério)", "T3_STONEMASONRY": "Cantaria (refino de pedra)",
+    "T3_CARPENTERSWORKSHOP": "Carpintaria (refino de madeira)", "T2_CARPENTERSWORKSHOP": "Carpintaria (refino de madeira)"
+  },
+  "recursos": { "fiber": "Fibra", "hide": "Couro (animais)", "wood": "Madeira", "ore": "Minério", "rock": "Pedra" },
+  "quantidade": { "high": "muito", "medium": "médio", "low": "pouco" },
+  "pesca": {
+    "doce": "Água doce", "mar": "Mar",
+    "peixe": "Ponto de pesca", "cardume": "Cardume (mais peixes juntos)", "tesouro": "Ponto de pesca com tesouro", "chefe": "Peixe chefe"
+  },
+  "terreno": "Terreno para construção",
+  "qualidade_terreno": "Qualidade do local (do arquivo do jogo)",
+  "acampamento": "Acampamento de monstros",
+  "errante": "Monstros que andam pela zona"
+}

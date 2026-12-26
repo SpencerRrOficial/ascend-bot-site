@@ -83,6 +83,8 @@ function mostrarFicha(z, painel) {
 
 function montarFiltros(zonas, dados, mapa) {
   const { nomes, faccoes, textosZonas, encantamento } = dados;
+  const resumo = (dados.resumoTerreno && dados.resumoTerreno.zonas) || {};
+  const pontosPesca = (z) => { const r = resumo[z.id]; return r ? r.pesca_doce + r.pesca_mar : 0; };
   const profs = textosZonas.profissoes.lista;
   const prof = Object.fromEntries(profs.map((p) => [p.id, p]));
   const temBonus = (z, p) => !!(z.bonus && z.bonus.especial && p.bonus.some((k) => z.bonus.especial[k] > 0));
@@ -100,7 +102,7 @@ function montarFiltros(zonas, dados, mapa) {
       teste: (z, sel) => {
         const validas = [...sel].map((id) => prof[id]).filter((p) => p && !p.sem_dados);
         if (!validas.length) return true;   // só "Pescador": não há dados para filtrar
-        return validas.some((p) => (p.recurso ? !!(z.recursos && z.recursos[p.recurso]) : temBonus(z, p)));
+        return validas.some((p) => (p.recurso ? !!(z.recursos && z.recursos[p.recurso]) : p.pesca ? pontosPesca(z) > 0 : temBonus(z, p)));
       } },
     { chave: 'tierRecurso', titulo: 'Tier do recurso', opcoes: tiersRecurso, nome: (v) => `T${v}`,
       teste: (z, sel, esc) => recursosAlvo(z, esc).some((r) => z.recursos[r].some((t) => sel.has(t))) },
@@ -247,6 +249,24 @@ function montarFiltros(zonas, dados, mapa) {
         const nome = cidadesProf.length > 1 ? `${c.nome} · ${p.nome.split(' (')[0]}` : c.nome;
         itens.push(itemLista(z, nome, z ? det : `${det} · fica fora do mapa do mundo`, 'cidade'));
       }
+    }
+
+    // pesca: zonas com pontos de pesca (rios, lagos e mar), das que têm mais pontos para as que têm menos
+    if (escolhidas.some((p) => p.pesca)) {
+      const linhas = zonas.filter((z) => passa(z) && pontosPesca(z) > 0)
+        .map((z) => ({ z, r: resumo[z.id], n: pontosPesca(z) }))
+        .sort((a, b) => b.n - a.n || (b.r.cardumes + b.r.tesouros) - (a.r.cardumes + a.r.tesouros) || PERIGO[a.z.cat] - PERIGO[b.z.cat]);
+      itens.push(criar('li', 'albion-melhor-titulo', 'Onde pescar'));
+      nota(linhas.length ? 'Zonas com rios, lagos ou mar e pontos de pesca, das que têm mais pontos para as que têm menos (dados dos arquivos do jogo).'
+                         : 'Nenhuma zona com pontos de pesca nos filtros escolhidos.');
+      for (const { z, r, n } of linhas.slice(0, 12)) {
+        const info = [`${n} pontos de pesca`];
+        info.push(r.pesca_mar && r.pesca_doce ? 'água doce e mar' : r.pesca_mar ? 'mar' : 'água doce');
+        if (r.cardumes) info.push(`${r.cardumes} cardumes`);
+        if (z.cat !== 'cidade') info.push(`T${z.tier}`);
+        itens.push(itemLista(z, z.nome, info.join(' · '), z.cat));
+      }
+      if (linhas.length > 12) nota(`…e mais ${linhas.length - 12} no mapa.`);
     }
 
     for (const p of escolhidas.filter((p) => p.sem_dados)) {

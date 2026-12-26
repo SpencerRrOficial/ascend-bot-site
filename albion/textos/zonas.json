@@ -147,7 +147,7 @@
     "fazenda": "Território de fazenda"
   },
   "profissoes": {
-    "_leia": "Profissões do filtro do mapa. 'recurso' = coleta nas zonas; 'bonus' = itens com bônus das cidades (nomes do arquivo do jogo); 'sem_dados' = explicação quando os arquivos não trazem a informação.",
+    "_leia": "Profissões do filtro do mapa. 'recurso' = coleta nas zonas; 'pesca' = zonas com pontos de pesca; 'bonus' = itens com bônus das cidades (nomes do arquivo do jogo).",
     "lista": [
       {
         "id": "coletor_fibra",
@@ -183,7 +183,7 @@
         "id": "pescador",
         "grupo": "Coleta",
         "nome": "Pescador",
-        "sem_dados": "Os arquivos públicos do jogo não dizem onde ficam os pontos de pesca de cada zona, então o mapa ainda não filtra a pesca."
+        "pesca": true
       },
       {
         "id": "tecelao",

@@ -502,6 +502,8 @@ def montar(pasta, avisos, a_confirmar):
         "Bônus da Zona Preta por bioma e qualidade: o arquivo do jogo não diz a quem se aplica; o site mostra como "
         "bônus de refúgios (hideouts) construídos na zona.",
         "Mini mapa das cidades: enquadrado só na parte com pontos, porque a área informada pelo jogo é bem maior.",
+        "Terreno dos mini mapas (água, estradas, prédios, pesca, criaturas): montado a partir das peças de cada zona nos "
+        "arquivos do jogo. Árvores e relevo pintados direto no chão do jogo não vêm nesses arquivos, então parte do enfeite é desenhada pelo site.",
         "Posição de castelos, torres, dungeons, portais e estradas dentro de cada zona: aproximada. O jogo dá a "
         "posição dentro da zona; o giro até o mapa do mundo foi calibrado pelas saídas (erro médio de ~23°).",
     ])

@@ -37,6 +37,7 @@ const GLIFOS = {
   recurso: 'M0 -.75A.75 .75 0 1 1 0 .75A.75 .75 0 1 1 0 -.75Z',
   recurso_estatico: 'M0 -.9L.8 0L0 .9L-.8 0Z',
   saida: 'M-.55 -.8L.55 0L-.55 .8L-.25 0Z',
+  servico: 'M-.8 -.1L0 -.85L.8 -.1V.85H.25V.25H-.25V.85H-.8Z',
 };
 
 // Grupos da legenda (o usuário pode esconder cada um).
@@ -47,7 +48,137 @@ export const GRUPOS = [
   { chave: 'cidade', nome: 'Serviços', tipos: ['banco', 'mercado', 'mercado_negro', 'porto', 'arena', 'expedicao', 'mercador_ilhas', 'temporada_gvg', 'loja_faccao', 'recrutador'] },
   { chave: 'portais', nome: 'Portais e viagem', tipos: ['portal_cidade', 'portal_teleporte', 'portal_inferno', 'viagem_faccao'] },
   { chave: 'outros', nome: 'Outros', tipos: ['contrabandista', 'posto', 'posto_faccao', 'recurso', 'recurso_estatico', 'covil_contrabandistas'] },
+  { chave: 'pesca', nome: 'Pesca', tipos: [] },
+  { chave: 'criaturas', nome: 'Criaturas', tipos: [] },
+  { chave: 'recursos', nome: 'Recursos', tipos: [] },
+  { chave: 'construcao', nome: 'Terrenos para construção', tipos: [] },
 ];
+const RECURSO_COR = { fiber: '#d7e07a', hide: '#d39a63', wood: '#8fcf63', ore: '#a9bdd6', rock: '#d8cdb5' };
+const SERVICO_TIPO = { T1_BANK: 'banco', T1_BANK_PORTAL: 'banco', MARKETPLACE: 'mercado', MARKETPLACE_PORTAL: 'mercado',
+                       MARKETPLACE_BLACKBANK: 'mercado', BLACKMARKET: 'mercado_negro' };
+const f1 = (v) => v.toFixed(1);
+
+/** Nome em português de uma criatura do arquivo do jogo (ex.: MORGANA_VETERAN_CROSSBOWMAN -> "Morgana: besteiro veterano"). */
+export function nomeCriatura(codigo, palavras) {
+  const partes = codigo.replace('AXE_THROWER', 'AXETHROWER').split('_');
+  const faccoes = ['MORGANA', 'UNDEAD', 'KEEPER', 'HERETIC', 'AVALON'];
+  const faccao = partes.find((p) => faccoes.includes(p));
+  const nivel = partes.filter((p) => ['VETERAN', 'ELITE', 'SOLO', 'UNPROVEN', 'CHAMPION', 'MINIBOSS', 'BOSS', 'ROAMING'].includes(p));
+  const resto = partes.filter((p) => p !== faccao && !nivel.includes(p)).map((p) => palavras[p] ?? p.toLowerCase()).filter(Boolean);
+  const papel = [...new Set(resto)].join(' ') || 'criatura';
+  const tit = [papel, ...nivel.map((p) => palavras[p] || p.toLowerCase())].filter(Boolean).join(' ');
+  return faccao ? `${palavras[faccao] || faccao}: ${tit}` : tit[0].toUpperCase() + tit.slice(1);
+}
+
+/** Desenha o terreno do jogo: água, estradas, relevo, árvores, prédios e os pontos tocáveis (pesca, criaturas...). */
+function desenharTerreno(fundo, z, t, pos, k, txt, aoTocar, svg) {
+  const [ox, oz] = t.origem, p = t.passo;
+  // quadradinhos da grade (água, mar, estradas) viram um caminho só por camada
+  const celulas = (corridas) => {
+    let d = '';
+    for (let n = 0; n < corridas.length; n += 3) {
+      const j = corridas[n], i = corridas[n + 1], len = corridas[n + 2];
+      const xa = ox + i * p, xb = ox + (i + len) * p, za = oz + j * p, zb = oz + (j + 1) * p;
+      const q = [pos(xa, za), pos(xb, za), pos(xb, zb), pos(xa, zb)];
+      d += `M${f1(q[0][0])} ${f1(q[0][1])}L${f1(q[1][0])} ${f1(q[1][1])}L${f1(q[2][0])} ${f1(q[2][1])}L${f1(q[3][0])} ${f1(q[3][1])}Z`;
+    }
+    return d;
+  };
+  const tracos = (lista) => lista.map(([x, zz, g, c]) => {
+    const a = (g * Math.PI) / 180, dx = Math.cos(a) * c / 2, dz = -Math.sin(a) * c / 2;
+    const [a1, b1] = pos(x - dx, zz - dz), [a2, b2] = pos(x + dx, zz + dz);
+    return `M${f1(a1)} ${f1(b1)}L${f1(a2)} ${f1(b2)}`;
+  }).join('');
+  const circulos = (lista, r) => lista.map(([x, zz]) => {
+    const [a, b] = pos(x, zz);
+    return `M${(a - r).toFixed(2)} ${b.toFixed(2)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  }).join('');
+  const poligono = (x, zz, w, h, g) => {
+    const a = (g * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a);
+    const canto = (u, v) => pos(x + u * c + v * sn, zz - u * sn + v * c);
+    const q = [canto(-w / 2, -h / 2), canto(w / 2, -h / 2), canto(w / 2, h / 2), canto(-w / 2, h / 2)];
+    return `M${q.map(([u, v]) => `${f1(u)} ${f1(v)}`).join('L')}Z`;
+  };
+  const caminho = (d, classe, extra = {}) => { if (d) fundo.append(el('path', { d, class: classe, ...extra })); };
+
+  caminho(celulas(t.mar), 'mm-t-mar');
+  caminho(celulas(t.agua), 'mm-t-agua');
+  caminho(circulos(t.area_pesca, Math.max(0.5, 8 * k)), 'mm-t-areapesca', { 'data-grupo': 'pesca' });
+  caminho(celulas(t.estrada), 'mm-t-rua');
+  caminho(t.estradas.map(([x1, z1, x2, z2]) => {
+    const [a1, b1] = pos(x1, z1), [a2, b2] = pos(x2, z2);
+    return `M${f1(a1)} ${f1(b1)}L${f1(a2)} ${f1(b2)}`;
+  }).join(''), 'mm-estrada');
+  caminho(tracos(t.relevo), 'mm-t-relevo');
+  caminho(circulos(t.rocha, Math.max(0.35, 3 * k)), 'mm-t-rocha');
+  caminho(circulos(t.arvore, Math.max(0.5, 5 * k)), 'mm-t-arvore');
+  caminho(t.predio.map(([x, zz, g, w, h]) => poligono(x, zz, w, h, g)).join(''), 'mm-t-predio');
+  caminho(tracos(t.muro), 'mm-t-muro', { 'data-grupo': 'castelos' });
+  fundo.append(el('g', { class: 'mm-t-acima' }));
+
+  // pontos tocáveis
+  const g = el('g', { class: 'mm-t-pontos' });
+  const ponto = (x, zz, classe, grupo, r, info, d) => {
+    const [a, b] = pos(x, zz);
+    const e = el('g', { class: `mm-ponto mm-clicavel ${classe}`, 'data-grupo': grupo, transform: `translate(${f1(a)} ${f1(b)})`,
+                        role: 'button', tabindex: '0', 'aria-label': info.nome });
+    e.append(el('circle', { r, class: 'mm-fundo' }));
+    if (d) e.append(el('path', { d, transform: `scale(${(r * 0.72).toFixed(2)})` }));
+    const titulo = el('title');
+    titulo.textContent = info.nome;
+    e.append(titulo);
+    const tocar = () => {
+      svg.querySelector('.mm-ativo')?.classList.remove('mm-ativo');
+      e.classList.add('mm-ativo');
+      aoTocar(info);
+    };
+    e.addEventListener('click', tocar);
+    e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tocar(); } });
+    g.append(e);
+  };
+  const pesca = txt.pesca || {};
+  const PEIXE = 'M-.9 0Q-.3 -.7 .4 -.3L.9 -.75V.75L.4 .3Q-.3 .7 -.9 0Z';
+  for (const [x, zz, agua, tipo] of t.pesca) {
+    ponto(x, zz, `mm-t-pesca mm-t-pesca-${tipo}`, 'pesca', tipo === 'peixe' ? 0.6 : 0.85,
+          { tipo: 'pesca', nome: pesca[tipo] || 'Pesca', detalhe: pesca[agua] || agua, extra: tipo }, PEIXE);
+  }
+  const palavras = txt.palavras_criaturas || {};
+  for (const [x, zz, n, tipos] of t.criaturas) {
+    ponto(x, zz, 'mm-t-criatura', 'criaturas', Math.min(1.35, 0.6 + n * 0.05),
+          { tipo: 'criaturas', nome: `Grupo de criaturas (${n})`, lista: tipos.map((c) => nomeCriatura(c, palavras)), n }, null);
+  }
+  const qtd = txt.quantidade || {}, nomesRec = txt.recursos || {};
+  for (const [x, zz, tipo, dens] of t.recurso) {
+    if (tipo === 'mobcamp' || tipo === 'roamingmob') {
+      const nome = tipo === 'mobcamp' ? (txt.acampamento || 'Acampamento') : (txt.errante || 'Monstros errantes');
+      ponto(x, zz, `mm-t-criatura mm-t-${tipo}`, 'criaturas', tipo === 'mobcamp' ? 1.1 : 0.7, { tipo: 'acampamento', nome, detalhe: tipo }, null);
+      continue;
+    }
+    if (!RECURSO_COR[tipo]) continue;
+    ponto(x, zz, `mm-t-recurso rec-jogo-${tipo}`, 'recursos', 0.55,
+                    { tipo: 'recurso_no', nome: `${nomesRec[tipo] || tipo}`, detalhe: qtd[dens] || dens, extra: tipo }, null);
+  }
+  for (const [x, zz, w, h, q] of t.terrenos) {
+    const [a, b] = pos(x, zz);
+    const e = el('path', { d: poligono(x, zz, w, h, 0), class: 'mm-t-lote mm-clicavel', 'data-grupo': 'construcao',
+                           role: 'button', tabindex: '0', 'aria-label': `${txt.terreno || 'Terreno'} ${w}×${h}` });
+    const tocar = () => {
+      svg.querySelector('.mm-ativo')?.classList.remove('mm-ativo');
+      e.classList.add('mm-ativo');
+      aoTocar({ tipo: 'lote', nome: txt.terreno || 'Terreno para construção', detalhe: `${w} × ${h} metros`, extra: q });
+    };
+    e.addEventListener('click', tocar);
+    e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tocar(); } });
+    g.prepend(e);
+  }
+  const servicos = txt.servicos || {};
+  for (const [x, zz, cod] of t.servicos) {
+    const tipo = SERVICO_TIPO[cod];
+    const nome = servicos[cod] || cod.toLowerCase().replace(/_/g, ' ');
+    ponto(x, zz, 'mm-t-servico', 'cidade', 1.3, { tipo: tipo || 'servico', nome, detalhe: null, codigo: cod }, GLIFOS[tipo] || GLIFOS.servico);
+  }
+  return g;
+}
 const GRUPO_DO_TIPO = Object.fromEntries(GRUPOS.flatMap((g) => g.tipos.map((t) => [t, g.chave])));
 const TAMANHO = { castelo: 3.3, torre: 2.6, saida: 2.4, muro: 0, portao: 0 };
 
@@ -55,11 +186,15 @@ const TAMANHO = { castelo: 3.3, torre: 2.6, saida: 2.4, muro: 0, portao: 0 };
  * Desenha o mini mapa dentro de `svg`.
  * z: a zona; mini: { min, max, p }; nomesLugares: id -> nome; rotulos: textos.pontos; aoTocar(info): toque num ícone.
  */
-export function desenharMinimapa(svg, z, mini, { nomesLugares, rotulos, zonas, aoTocar }) {
+export function desenharMinimapa(svg, z, mini, { nomesLugares, rotulos, zonas, aoTocar, terreno, textosTerreno }) {
   let [x0, y0] = mini.min, [x1, y1] = mini.max;
-  // Nas cidades a área do jogo é bem maior que a parte usada: enquadra só onde há pontos.
-  if (mini.p.length > 1) {
-    const xs = mini.p.map((p) => p[1]), ys = mini.p.map((p) => p[2]);
+  // Nas cidades a área do jogo é bem maior que a parte usada: enquadra só onde há pontos (e prédios).
+  const usados = mini.p.map((p) => [p[1], p[2]]);
+  if (terreno && z.cat === 'cidade') {
+    for (const q of [...terreno.predio, ...terreno.terrenos, ...terreno.servicos]) usados.push([q[0], q[1]]);
+  }
+  if (usados.length > 1) {
+    const xs = usados.map((p) => p[0]), ys = usados.map((p) => p[1]);
     const lado = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
     if (lado > 0 && lado < 0.6 * Math.max(x1 - x0, y1 - y0)) {
       const mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2, m = lado * 0.62;
@@ -82,7 +217,8 @@ export function desenharMinimapa(svg, z, mini, { nomesLugares, rotulos, zonas, a
   svg.append(el('path', { d, class: 'mm-agua' }));
   svg.append(el('path', { d, class: `mm-chao bioma-${z.bioma || 'nenhum'} cat-${z.cat}` }));
 
-  // paisagem do bioma, com bem mais detalhe que no mapa grande
+  const k = RAIO / (meia * Math.SQRT2);   // unidades do desenho por metro do jogo
+  // paisagem do bioma, com bem mais detalhe que no mapa grande (enfeite; o terreno real vem por cima)
   if (BIOMAS[z.bioma] && z.cat !== 'cidade') {
     // desenha numa zona menor e amplia, para as árvores e montanhas ficarem maiores que no mapa do mundo
     const K = 2.3;
@@ -93,12 +229,19 @@ export function desenharMinimapa(svg, z, mini, { nomesLugares, rotulos, zonas, a
     svg.append(g);
   }
 
-  // estradas: do centro até cada saída
-  const estradas = mini.p.filter((p) => p[0] === 'saida').map((p) => {
-    const [a, b] = pos(p[1], p[2]);
-    return `M0 0Q${(a * 0.5 + b * 0.12).toFixed(1)} ${(b * 0.5 - a * 0.12).toFixed(1)} ${a.toFixed(1)} ${b.toFixed(1)}`;
-  }).join('');
-  if (estradas) svg.append(el('path', { d: estradas, class: 'mm-estrada' }));
+  svg.classList.toggle('com-terreno', !!terreno);
+  const camadaTerreno = el('g', { class: 'mm-terreno' });
+  svg.append(camadaTerreno);
+  const extras = terreno ? desenharTerreno(camadaTerreno, z, terreno, pos, k, textosTerreno || {}, aoTocar, svg) : null;
+
+  // estradas: as do jogo (terreno) ou, sem elas, do centro até cada saída
+  if (!terreno || !terreno.estradas.length) {
+    const estradas = mini.p.filter((p) => p[0] === 'saida').map((p) => {
+      const [a, b] = pos(p[1], p[2]);
+      return `M0 0Q${(a * 0.5 + b * 0.12).toFixed(1)} ${(b * 0.5 - a * 0.12).toFixed(1)} ${a.toFixed(1)} ${b.toFixed(1)}`;
+    }).join('');
+    if (estradas) camadaTerreno.insertBefore(el('path', { d: estradas, class: 'mm-estrada' }), camadaTerreno.querySelector('.mm-t-acima'));
+  }
 
   // muralhas dos castelos: pontinhos
   const muros = mini.p.filter((p) => p[0] === 'muro' || p[0] === 'portao').map((p) => {
@@ -164,6 +307,7 @@ export function desenharMinimapa(svg, z, mini, { nomesLugares, rotulos, zonas, a
       rotulosCamada.append(t);
     }
   }
+  if (extras) svg.append(extras);
   svg.append(camada, rotulosCamada);
 
   // quantos de cada grupo existem (para a legenda)
@@ -172,6 +316,14 @@ export function desenharMinimapa(svg, z, mini, { nomesLugares, rotulos, zonas, a
     const g = GRUPO_DO_TIPO[p[0]];
     if (p[0] === 'recurso' && fixos.has(`${p[1]} ${p[2]}`)) continue;
     if (g && p[0] !== 'muro' && p[0] !== 'portao') contagem[g] = (contagem[g] || 0) + 1;
+  }
+  if (terreno) {
+    const n = (l) => l.length;
+    contagem.pesca = n(terreno.pesca);
+    contagem.criaturas = n(terreno.criaturas) + terreno.recurso.filter((r) => r[2] === 'mobcamp' || r[2] === 'roamingmob').length;
+    contagem.recursos = terreno.recurso.filter((r) => RECURSO_COR[r[2]]).length;
+    contagem.construcao = n(terreno.terrenos);
+    contagem.cidade = (contagem.cidade || 0) + n(terreno.servicos);
   }
   return contagem;
 }

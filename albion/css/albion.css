@@ -328,6 +328,33 @@ div.albion-melhor { cursor: default; opacity: .8; }
 .mm-svg .mm-chao.bioma-nenhum { fill: #6d6a78; }
 .mm-svg .p-estrada { display: none; }
 .mm-svg .mm-estrada { fill: none; stroke: #ead9ab; stroke-width: .7; stroke-dasharray: 1.4 1; stroke-linecap: round; opacity: .7; }
+.mm-svg.com-terreno .paisagem .p-agua, .mm-svg.com-terreno .paisagem .p-junco { display: none; }
+.mm-svg .mm-t-mar { fill: #1d4f7a; stroke: #1d4f7a; stroke-width: .35; }
+.mm-svg .mm-t-agua { fill: #3f86b5; stroke: #3f86b5; stroke-width: .35; stroke-linejoin: round; }
+.mm-svg .mm-t-areapesca { fill: rgba(140, 210, 255, .18); }
+.mm-svg .mm-t-rua { fill: #cdb88a; stroke: #cdb88a; stroke-width: .25; opacity: .9; }
+.mm-svg .mm-t-relevo { fill: none; stroke: rgba(30, 22, 12, .55); stroke-width: .55; stroke-linecap: round; }
+.mm-svg .mm-t-rocha { fill: #8d8a86; }
+.mm-svg .mm-t-arvore { fill: #2f5a26; stroke: #4d8a3a; stroke-width: .15; }
+.mm-svg .mm-t-predio { fill: #b4684a; stroke: #4a2a1a; stroke-width: .18; }
+.mm-svg .mm-t-muro { fill: none; stroke: #e8dcc0; stroke-width: .5; stroke-linecap: round; }
+.mm-svg .mm-t-lote { fill: rgba(232, 190, 74, .12); stroke: rgba(232, 190, 74, .7); stroke-width: .15; stroke-dasharray: .5 .35; cursor: pointer; }
+.mm-svg .mm-t-lote:hover, .mm-svg .mm-t-lote.mm-ativo { fill: rgba(232, 190, 74, .45); }
+.mm-svg .mm-t-pesca .mm-fundo { fill: rgba(8, 30, 60, .85); stroke: #7fd3ff; stroke-width: .12; }
+.mm-svg .mm-t-pesca path { fill: #bfeaff; }
+.mm-svg .mm-t-pesca-cardume .mm-fundo, .mm-svg .mm-t-pesca-tesouro .mm-fundo, .mm-svg .mm-t-pesca-chefe .mm-fundo { stroke: #ffd76a; }
+.mm-svg .mm-t-criatura .mm-fundo { fill: rgba(170, 36, 36, .9); stroke: #ff8a7a; stroke-width: .12; }
+.mm-svg .mm-t-roamingmob .mm-fundo { fill: rgba(150, 30, 30, .4); stroke-dasharray: .4 .3; }
+.mm-svg .mm-t-recurso .mm-fundo { stroke: none; }
+.mm-svg .rec-jogo-fiber .mm-fundo { fill: #d7e07a; } .mm-svg .rec-jogo-hide .mm-fundo { fill: #d39a63; }
+.mm-svg .rec-jogo-wood .mm-fundo { fill: #8fcf63; } .mm-svg .rec-jogo-ore .mm-fundo { fill: #a9bdd6; } .mm-svg .rec-jogo-rock .mm-fundo { fill: #d8cdb5; }
+.mm-svg .mm-t-servico .mm-fundo { stroke: var(--ouro); }
+.mm-svg.sem-pesca [data-grupo="pesca"], .mm-svg.sem-criaturas [data-grupo="criaturas"], .mm-svg.sem-recursos [data-grupo="recursos"],
+.mm-svg.sem-construcao [data-grupo="construcao"] { display: none; }
+.zp-chip-pesca .zp-bolinha { border-color: #7fd3ff; }
+.zp-chip-criaturas .zp-bolinha { border-color: #ff8a7a; }
+.zp-chip-recursos .zp-bolinha { border-color: #8fcf63; }
+.zp-chip-construcao .zp-bolinha { border-color: var(--ouro); border-radius: 2px; }
 .mm-svg .mm-muro { fill: #e8dcc0; stroke: #2a1d0c; stroke-width: .15; }
 .mm-svg .mm-ponto { fill: #fff3cf; fill-rule: evenodd; }
 .mm-svg .mm-fundo { fill: rgba(8, 16, 40, .85); stroke: var(--ouro); stroke-width: .3; }

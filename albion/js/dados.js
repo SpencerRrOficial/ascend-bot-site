@@ -16,7 +16,7 @@ export async function carregar() {
   const v = encodeURIComponent(meta.impressao || meta.gerado_em || '');
   const arquivo = (pasta, nome) => json(new URL(`${nome}?v=${v}`, pasta));
   versao = v;
-  const [zonas, avalon, cidades, faccoes, encantamento, nomes, textosZonas] = await Promise.all([
+  const [zonas, avalon, cidades, faccoes, encantamento, nomes, textosZonas, textosTerreno, resumoTerreno] = await Promise.all([
     arquivo(DADOS, 'zonas.json'),
     arquivo(DADOS, 'avalon.json'),
     arquivo(DADOS, 'cidades.json'),
@@ -24,8 +24,12 @@ export async function carregar() {
     arquivo(DADOS, 'encantamento.json'),
     json(new URL('nomes.json', TEXTOS), { cache: 'no-cache' }),
     json(new URL('zonas.json', TEXTOS), { cache: 'no-cache' }),
+    json(new URL('terreno.json', TEXTOS), { cache: 'no-cache' }),
+    // resumo do terreno (pesca, água, criaturas por zona): se faltar, o site funciona sem ele
+    json(new URL('terreno/resumo.json', DADOS), { cache: 'no-cache' }).catch(() => ({ zonas: {} })),
   ]);
-  return { meta, zonas, avalon, cidades, faccoes, encantamento, nomes, textosZonas };
+  versaoTerreno = encodeURIComponent(resumoTerreno.impressao || v);
+  return { meta, zonas, avalon, cidades, faccoes, encantamento, nomes, textosZonas, textosTerreno, resumoTerreno };
 }
 
 let versao = '';
@@ -37,6 +41,17 @@ export function carregarMinimapas() {
     minimapas = json(new URL(`minimapas.json?v=${versao}`, DADOS)).catch((erro) => { minimapas = null; throw erro; });
   }
   return minimapas;
+}
+
+const terrenos = new Map();
+let versaoTerreno = '';
+
+/** Terreno de uma zona (água, estradas, árvores, prédios, pesca...): baixa só quando a zona é aberta. */
+export function carregarTerreno(id) {
+  if (!terrenos.has(id)) {
+    terrenos.set(id, json(new URL(`terreno/${id}.json?v=${versaoTerreno}`, DADOS)).catch(() => { terrenos.delete(id); return null; }));
+  }
+  return terrenos.get(id);
 }
 
 /** Texto sem acentos e em minúsculas, para a busca. */

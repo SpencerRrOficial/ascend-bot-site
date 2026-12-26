@@ -2,7 +2,7 @@
 // fazer, "ideal para", bônus da cidade e zonas vizinhas. Tudo vem dos dados importados e dos textos editáveis;
 // quando um dado não existe para a zona, a seção simplesmente não aparece (nada é inventado).
 
-import { carregarMinimapas } from './dados.js';
+import { carregarMinimapas, carregarTerreno } from './dados.js';
 import { desenharMinimapa, GRUPOS } from './minimapa.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -215,7 +215,7 @@ export class PainelZona {
     info.hidden = true;
     legenda.before(info);
 
-    carregarMinimapas().then((todos) => {
+    Promise.all([carregarMinimapas(), carregarTerreno(z.id)]).then(([todos, terreno]) => {
       if (vez !== this.vez) return;   // o usuário já abriu outra zona
       const mini = todos.zonas[z.id];
       if (!mini) { aviso.textContent = 'Esta zona não tem mapa interno nos arquivos do jogo.'; return; }
@@ -225,6 +225,8 @@ export class PainelZona {
         rotulos: this.textos.pontos,
         zonas: this.mapa.zonas,
         aoTocar: (ponto) => this.mostrarPonto(info, svg, z, ponto),
+        terreno,
+        textosTerreno: this.dados.textosTerreno,
       });
       this.montarLegenda(legenda, svg, contagem);
       ativarZoom(svg, moldura);
@@ -258,6 +260,31 @@ export class PainelZona {
       const nums = (t || '').replace('t', '').split('');
       const r = RECURSO_NOSSO[res === 'stone' ? 'rock' : res] || res;
       linhas.push(`${this.rotulo('recursos', r)} ${nums.length > 1 ? `T${nums[0]}–T${nums[nums.length - 1]}` : `T${nums[0]}`}`);
+    } else if (tipo === 'pesca') {
+      titulo = ponto.nome;
+      linhas.push(detalhe);
+      linhas.push('Ponto de pesca marcado nos arquivos do jogo. Os peixes dependem do tier da zona e do tipo de água.');
+    } else if (tipo === 'criaturas') {
+      titulo = ponto.nome;
+      for (const nome of ponto.lista) linhas.push(nome);
+      if (z.tier && z.cat !== 'cidade') linhas.push(`Zona tier ${z.tier}.`);
+    } else if (tipo === 'acampamento') {
+      titulo = ponto.nome;
+      linhas.push(detalhe === 'mobcamp' ? 'Lugar onde um grupo de monstros fica parado.' : 'Lugar por onde monstros passam andando pela zona.');
+      if (z.monstros) linhas.push(`Facção dos monstros da zona: ${this.rotulo('monstros', z.monstros)}`);
+    } else if (tipo === 'recurso_no') {
+      titulo = `Recurso: ${ponto.nome}`;
+      if (detalhe) linhas.push(`Quantidade no ponto: ${detalhe}`);
+      const r = RECURSO_NOSSO[extra === 'stone' ? 'rock' : extra];
+      const tiers = r && z.recursos && z.recursos[r];
+      if (tiers) linhas.push(`Tiers deste recurso na zona: T${tiers[0]}–T${tiers[tiers.length - 1]}`);
+    } else if (tipo === 'lote') {
+      titulo = ponto.nome;
+      linhas.push(`Tamanho: ${detalhe}`);
+      if (extra) linhas.push(`${(this.dados.textosTerreno || {}).qualidade_terreno || 'Qualidade'}: ${extra}`);
+      linhas.push('Terreno da cidade onde jogadores e guildas podem construir casas e oficinas.');
+    } else if (tipo === 'servico') {
+      titulo = ponto.nome;
     } else if (detalhe && FACCAO_JOGO[detalhe]) {
       linhas.push(`Facção: ${this.rotulo('faccoes', FACCAO_JOGO[detalhe])}`);
     } else if (tipo === 'portal_cidade' && detalhe) {
@@ -466,6 +493,14 @@ export class PainelZona {
     if (d.grupo) itens.push([p.dungeon_grupo, d.grupo]);
     if (d.solo) itens.push([p.dungeon_solo, d.solo]);
     for (const [k, n] of Object.entries(z.locais || {})) itens.push([p[k] || k, n]);
+    const rt = ((this.dados.resumoTerreno || {}).zonas || {})[z.id];
+    if (rt && rt.pesca_doce + rt.pesca_mar) {
+      const agua = rt.pesca_mar && rt.pesca_doce ? 'água doce e mar' : rt.pesca_mar ? 'mar' : 'água doce';
+      itens.push([`Pontos de pesca (${agua})`, rt.pesca_doce + rt.pesca_mar]);
+      if (rt.cardumes) itens.push(['Cardumes', rt.cardumes]);
+    }
+    if (rt && rt.grupos_criaturas) itens.push(['Grupos de criaturas marcados', rt.grupos_criaturas]);
+    if (rt && rt.terrenos) itens.push(['Terrenos para construção', rt.terrenos]);
     const terr = (z.territorios || []).map((t) => `${this.rotulo('tipos_territorio', t.tipo)}: ${t.nome}`);
     if (!itens.length && !terr.length) return null;
     const s = this.secao('O que tem aqui', 'zp-conteudo');
@@ -512,6 +547,8 @@ export class PainelZona {
     if (tipos.has('CASTLE')) chips.push([cont.castelo, 'tem castelo']);
     if (tipos.has('WATCHTOWER')) chips.push([cont.torre, 'tem torre de vigia']);
     if (z.cat !== 'cidade' && z.tier >= 7) chips.push([cont.tier_alto, `tier ${z.tier}`]);
+    const rt = ((this.dados.resumoTerreno || {}).zonas || {})[z.id];
+    if (rt && rt.pesca_doce + rt.pesca_mar >= 20) chips.push(['Pescador', `${rt.pesca_doce + rt.pesca_mar} pontos de pesca`]);
     if (!chips.length) return null;
     const s = this.secao('Ideal para', 'zp-ideal');
     const caixa = criar('div', 'zp-ideal-chips');
