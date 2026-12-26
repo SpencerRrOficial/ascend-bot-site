@@ -255,7 +255,7 @@ def minimapa(c, por_id, ignorados):
         return round(float(a[0]), 1), round(float(a[1]), 1)
     pontos, vistos = [], set()
 
-    def por(tipo, pos, detalhe=None):
+    def por(tipo, pos, detalhe=None, extra=None):
         if not pos:
             return
         x, y = xy(pos)
@@ -263,7 +263,7 @@ def minimapa(c, por_id, ignorados):
         if chave in vistos:
             return
         vistos.add(chave)
-        pontos.append([tipo, x, y] + ([detalhe] if detalhe else []))
+        pontos.append([tipo, x, y] + ([detalhe] if detalhe or extra else []) + ([extra] if extra else []))
 
     saidas = c.find("exits")
     for e in (saidas if saidas is not None else []):
@@ -289,14 +289,16 @@ def minimapa(c, por_id, ignorados):
         if tipo:
             por(tipo, m.get("pos"), detalhe)
     for t in c.iter("territory"):
-        por("castelo" if t.get("territorytype") == "CASTLE" else "torre", t.get("center"), t.get("name"))
+        uso = {"Resource": "recurso", "Farm": "fazenda"}.get(t.get("resourcetype"))
+        por("castelo" if t.get("territorytype") == "CASTLE" else "torre", t.get("center"), t.get("name"), uso)
     for q in c.iter("questgiver"):
         for pre, nome in MINI_NPCS:
             if (q.get("type") or "").startswith(pre):
                 por(nome, q.get("pos"), (q.get("type") or "")[len(pre):].strip("_").lower() or None)
                 break
     for o in c.iter("outpost"):
-        por("posto", o.get("pos"))
+        tipo_posto = o.get("type") or ""
+        por("posto", o.get("pos"), "letal" if "LETHAL" in tipo_posto else "seguro" if "SAFE" in tipo_posto else None)
     for mp in c.iter("marketplace"):
         por("mercado", mp.get("pos"))
 

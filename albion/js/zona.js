@@ -9,6 +9,7 @@ const NS = 'http://www.w3.org/2000/svg';
 // nomes dos recursos nos arquivos do jogo -> nossos códigos
 const RECURSO_JOGO = { fibra: 'fiber', couro: 'hide', madeira: 'wood', minerio: 'ore', pedra: 'rock' };
 const RECURSO_NOSSO = Object.fromEntries(Object.entries(RECURSO_JOGO).map(([a, b]) => [b, a]));
+const FACCAO_JOGO = { swamp: 'pantano', forest: 'floresta', highland: 'terras_altas', steppe: 'estepe', mountain: 'montanha', caerleon: 'caerleon' };
 const BIOMA_JOGO = { floresta: 'forest', terras_altas: 'highland', pantano: 'swamp', estepe: 'steppe', montanha: 'mountain' };
 
 function criar(tag, classe, texto) {
@@ -209,7 +210,10 @@ export class PainelZona {
     const aviso = criar('p', 'zp-carregando', 'Carregando o mapa da zona…');
     moldura.append(svg, aviso);
     const legenda = criar('div', 'zp-legenda');
-    s.append(moldura, legenda, criar('p', 'zp-nota', 'Desenho do Asky feito a partir das posições dos arquivos do jogo; as posições são aproximadas. Use a roda do mouse, dois dedos ou os botões para dar zoom e arraste para mover. Toque numa seta de saída para ir à zona vizinha.'));
+    s.append(moldura, legenda, criar('p', 'zp-nota', 'Desenho do Asky feito a partir das posições dos arquivos do jogo; as posições são aproximadas. Use a roda do mouse, dois dedos ou os botões para dar zoom e arraste para mover. Toque num ícone para ver o que ele é.'));
+    const info = criar('div', 'zp-info');
+    info.hidden = true;
+    legenda.before(info);
 
     carregarMinimapas().then((todos) => {
       if (vez !== this.vez) return;   // o usuário já abriu outra zona
@@ -220,7 +224,7 @@ export class PainelZona {
         nomesLugares: { ...todos.nomes, ...Object.fromEntries([...this.mapa.zonas].map(([id, zz]) => [id, zz.nome])) },
         rotulos: this.textos.pontos,
         zonas: this.mapa.zonas,
-        aoIr: (id) => this.ir(id),
+        aoTocar: (ponto) => this.mostrarPonto(info, svg, z, ponto),
       });
       this.montarLegenda(legenda, svg, contagem);
       ativarZoom(svg, moldura);
@@ -229,6 +233,55 @@ export class PainelZona {
       if (vez === this.vez) aviso.textContent = 'Não foi possível carregar o mapa da zona. Tente de novo mais tarde.';
     });
     return s;
+  }
+
+  // cartão com as informações de um ícone tocado no mini mapa
+  mostrarPonto(info, svg, z, ponto) {
+    const { tipo, detalhe, extra, destino } = ponto;
+    const nomes = this.textos.pontos, desc = this.textos.descricoes || {}, det = this.textos.detalhes || {};
+    const linhas = [];
+    let titulo = nomes[tipo] || tipo;
+    if (tipo === 'saida') {
+      const alvo = destino && this.mapa.zonas.get(destino);
+      titulo = `${nomes.saida || 'Saída para'} ${alvo ? alvo.nome : ponto.nome.replace(nomes.saida || '', '').trim()}`;
+      if (alvo) linhas.push(alvo.cat === 'cidade' ? 'Cidade' : `${this.rotulo('categorias', alvo.cat)} · Tier ${alvo.tier}`);
+      else linhas.push('Leva a uma área que não aparece no mapa do mundo.');
+    } else if (tipo === 'castelo' || tipo === 'torre') {
+      if (detalhe) linhas.push(detalhe);
+      if (extra && det[extra]) linhas.push(det[extra]);
+    } else if (tipo === 'posto') {
+      if (detalhe && det[detalhe]) linhas.push(det[detalhe]);
+    } else if (tipo === 'recurso') {
+      if (detalhe) linhas.push(this.rotulo('recursos', RECURSO_NOSSO[detalhe] || detalhe));
+    } else if (tipo === 'recurso_estatico' && detalhe) {
+      const [t, res] = detalhe.split('_');
+      const nums = (t || '').replace('t', '').split('');
+      const r = RECURSO_NOSSO[res === 'stone' ? 'rock' : res] || res;
+      linhas.push(`${this.rotulo('recursos', r)} ${nums.length > 1 ? `T${nums[0]}–T${nums[nums.length - 1]}` : `T${nums[0]}`}`);
+    } else if (detalhe && FACCAO_JOGO[detalhe]) {
+      linhas.push(`Facção: ${this.rotulo('faccoes', FACCAO_JOGO[detalhe])}`);
+    } else if (tipo === 'portal_cidade' && detalhe) {
+      linhas.push(`Cidade: ${detalhe.split('_').map((p) => p[0].toUpperCase() + p.slice(1)).join(' ')}`);
+    }
+    if (desc[tipo] && !(tipo === 'saida' && !destino)) linhas.push(desc[tipo]);
+
+    info.replaceChildren();
+    const topo = criar('div', 'zp-info-topo');
+    topo.append(criar('strong', null, titulo));
+    const fechar = criar('button', 'zp-info-fechar', '×');
+    fechar.type = 'button';
+    fechar.setAttribute('aria-label', 'Fechar informações');
+    fechar.addEventListener('click', () => { info.hidden = true; svg.querySelector('.mm-ativo')?.classList.remove('mm-ativo'); });
+    topo.append(fechar);
+    info.append(topo);
+    linhas.forEach((l, i) => info.append(criar('p', i === linhas.length - 1 && desc[tipo] === l ? 'zp-info-desc' : null, l)));
+    if (destino) {
+      const ir = criar('button', 'zp-info-ir', `Ir para ${this.mapa.zonas.get(destino).nome} →`);
+      ir.type = 'button';
+      ir.addEventListener('click', () => this.ir(destino));
+      info.append(ir);
+    }
+    info.hidden = false;
   }
 
   montarLegenda(legenda, svg, contagem) {

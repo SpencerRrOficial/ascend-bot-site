@@ -293,6 +293,19 @@
 .mm-svg { display: block; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .zp-com-zoom .mm-svg { cursor: grab; }
 .zp-com-zoom .mm-svg:active { cursor: grabbing; }
+.zp-info {
+  margin-top: 8px; padding: 9px 11px; border-radius: 12px;
+  background: rgba(8, 16, 40, .96); border: 1px solid rgba(232, 190, 74, .55); font-size: .8rem;
+}
+.zp-info[hidden] { display: none; }
+.zp-info-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.zp-info-topo strong { color: var(--ouro2); font-size: .86rem; line-height: 1.3; }
+.zp-info-fechar { flex: none; width: 22px; height: 22px; padding: 0; border-radius: 6px; font: inherit; line-height: 1; color: var(--suave); background: none; border: 1px solid var(--linha); cursor: pointer; }
+.zp-info p { margin: 4px 0 0; line-height: 1.4; }
+.zp-info .zp-info-desc { color: var(--suave); }
+.zp-info-ir { margin-top: 7px; padding: 6px 10px; border-radius: 8px; font: inherit; font-weight: 700; color: #1a1200; background: var(--ouro); border: 0; cursor: pointer; }
+.mm-svg .mm-ativo .mm-fundo { fill: var(--ouro); }
+.mm-svg .mm-ativo path { fill: #1a1200; }
 .zp-zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 5px; }
 .zp-zoom button {
   width: 32px; height: 32px; padding: 0; border-radius: 9px; font: inherit; font-size: 1.05rem; line-height: 1; cursor: pointer;

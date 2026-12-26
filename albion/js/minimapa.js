@@ -53,9 +53,9 @@ const TAMANHO = { castelo: 3.3, torre: 2.6, saida: 2.4, muro: 0, portao: 0 };
 
 /**
  * Desenha o mini mapa dentro de `svg`.
- * z: a zona; mini: { min, max, p }; nomesLugares: id -> nome; rotulos: textos.pontos; aoIr(id): toque numa saída.
+ * z: a zona; mini: { min, max, p }; nomesLugares: id -> nome; rotulos: textos.pontos; aoTocar(info): toque num ícone.
  */
-export function desenharMinimapa(svg, z, mini, { nomesLugares, rotulos, zonas, aoIr }) {
+export function desenharMinimapa(svg, z, mini, { nomesLugares, rotulos, zonas, aoTocar }) {
   let [x0, y0] = mini.min, [x1, y1] = mini.max;
   // Nas cidades a área do jogo é bem maior que a parte usada: enquadra só onde há pontos.
   if (mini.p.length > 1) {
@@ -110,9 +110,12 @@ export function desenharMinimapa(svg, z, mini, { nomesLugares, rotulos, zonas, a
 
   const camada = el('g', { class: 'mm-pontos' });
   const rotulosCamada = el('g', { class: 'mm-rotulos' });
+  // "recurso" no mesmo lugar de um "recurso fixo" é o mesmo ponto: mostra só o fixo, que tem o tier
+  const fixos = new Set(mini.p.filter((p) => p[0] === 'recurso_estatico').map((p) => `${p[1]} ${p[2]}`));
   for (const p of mini.p) {
-    const [tipo, lx, ly, detalhe] = p;
+    const [tipo, lx, ly, detalhe, extra] = p;
     if (tipo === 'muro' || tipo === 'portao' || !GLIFOS[tipo]) continue;
+    if (tipo === 'recurso' && fixos.has(`${lx} ${ly}`)) continue;
     const [a, b] = pos(lx, ly);
     const tam = TAMANHO[tipo] || 2.2;
     const grupo = GRUPO_DO_TIPO[tipo] || 'outros';
@@ -137,15 +140,18 @@ export function desenharMinimapa(svg, z, mini, { nomesLugares, rotulos, zonas, a
     const titulo = el('title');
     titulo.textContent = nome;
     icone.append(titulo);
-    if (destino && zonas.has(destino)) {
-      icone.classList.add('mm-clicavel');
-      icone.setAttribute('role', 'button');
-      icone.setAttribute('tabindex', '0');
-      icone.setAttribute('aria-label', nome);
-      const ir = () => aoIr(destino);
-      icone.addEventListener('click', ir);
-      icone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } });
-    }
+    // todo ícone é tocável: mostra as informações dele (e, nas saídas, o botão para ir à zona vizinha)
+    icone.classList.add('mm-clicavel');
+    icone.setAttribute('role', 'button');
+    icone.setAttribute('tabindex', '0');
+    icone.setAttribute('aria-label', nome);
+    const tocar = () => {
+      svg.querySelector('.mm-ativo')?.classList.remove('mm-ativo');
+      icone.classList.add('mm-ativo');
+      aoTocar({ tipo, detalhe, extra, nome, destino: destino && zonas.has(destino) ? destino : null });
+    };
+    icone.addEventListener('click', tocar);
+    icone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tocar(); } });
     camada.append(icone);
 
     // nome do destino das saídas, empurrado para fora do losango
@@ -164,6 +170,7 @@ export function desenharMinimapa(svg, z, mini, { nomesLugares, rotulos, zonas, a
   const contagem = {};
   for (const p of mini.p) {
     const g = GRUPO_DO_TIPO[p[0]];
+    if (p[0] === 'recurso' && fixos.has(`${p[1]} ${p[2]}`)) continue;
     if (g && p[0] !== 'muro' && p[0] !== 'portao') contagem[g] = (contagem[g] || 0) + 1;
   }
   return contagem;

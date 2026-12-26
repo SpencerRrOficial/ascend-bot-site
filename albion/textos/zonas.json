@@ -99,7 +99,7 @@
     "posto_faccao": "Posto da facção",
     "loja_faccao": "Loja da facção",
     "recrutador": "Recrutador",
-    "posto": "Posto avançado",
+    "posto": "Acampamento (posto avançado)",
     "castelo": "Castelo",
     "torre": "Torre de vigia",
     "muro": "Muralha",
@@ -107,5 +107,43 @@
     "mercado_contrabandista": "Mercado dos contrabandistas",
     "covil_contrabandistas": "Covil dos contrabandistas"
   },
-  "refino": "Cidade com bônus para refinar este recurso"
+  "refino": "Cidade com bônus para refinar este recurso",
+  "descricoes": {
+    "_leia": "Explicação curta que aparece ao tocar num ícone do mini mapa. Rascunho do Asky: pode editar.",
+    "saida": "Passagem para a zona vizinha.",
+    "castelo": "Castelo que as guildas disputam.",
+    "torre": "Torre de vigia de um território que as guildas podem conquistar.",
+    "posto_castelo": "Posto ligado ao castelo da zona, também disputado pelas guildas.",
+    "muro": "Muralha de castelo.",
+    "dungeon_grupo": "Entrada de dungeon feita para jogar em grupo.",
+    "dungeon_solo": "Entrada de dungeon para jogar sozinho.",
+    "dungeon_elite": "Entrada de dungeon de elite, mais difícil.",
+    "dungeon_corrompida": "Entrada de dungeon corrompida.",
+    "posto": "Acampamento marcado no mapa da zona.",
+    "recurso": "Área de recurso marcada no mapa da zona.",
+    "recurso_estatico": "Ponto de recurso fixo: fica sempre no mesmo lugar da zona.",
+    "banco": "Guarde seus itens aqui. Cada cidade tem o seu banco separado.",
+    "mercado": "Mercado para comprar e vender itens com outros jogadores.",
+    "mercado_negro": "Mercado negro.",
+    "porto": "Porto da cidade.",
+    "arena": "Entrada da arena.",
+    "expedicao": "Entrada das expedições.",
+    "mercador_ilhas": "Mercador de ilhas.",
+    "temporada_gvg": "Informações da temporada de guildas.",
+    "portal_cidade": "Portal que liga a cidade a outro lugar.",
+    "portal_teleporte": "Portal de teleporte.",
+    "portal_inferno": "Portal infernal.",
+    "viagem_faccao": "Viagem da facção.",
+    "posto_faccao": "Posto da facção.",
+    "loja_faccao": "Loja da facção.",
+    "recrutador": "Recrutador.",
+    "contrabandista": "Contrabandistas.",
+    "covil_contrabandistas": "Covil dos contrabandistas."
+  },
+  "detalhes": {
+    "seguro": "Segue a regra da zona: sem perda de itens",
+    "letal": "Segue a regra da zona: quem morre perde o que carrega",
+    "recurso": "Território de recurso",
+    "fazenda": "Território de fazenda"
+  }
 }
