@@ -54,7 +54,7 @@
       ],
       "minerio": [
         "Minerador",
-        "Ferreiro (refina minério em barras)"
+        "Fundidor (refina minério em barras)"
       ],
       "pedra": [
         "Canteiro",
@@ -145,5 +145,176 @@
     "letal": "Segue a regra da zona: quem morre perde o que carrega",
     "recurso": "Território de recurso",
     "fazenda": "Território de fazenda"
+  },
+  "profissoes": {
+    "_leia": "Profissões do filtro do mapa. 'recurso' = coleta nas zonas; 'bonus' = itens com bônus das cidades (nomes do arquivo do jogo); 'sem_dados' = explicação quando os arquivos não trazem a informação.",
+    "lista": [
+      {
+        "id": "coletor_fibra",
+        "grupo": "Coleta",
+        "nome": "Coletor de fibra",
+        "recurso": "fibra"
+      },
+      {
+        "id": "esfolador",
+        "grupo": "Coleta",
+        "nome": "Esfolador",
+        "recurso": "couro"
+      },
+      {
+        "id": "lenhador",
+        "grupo": "Coleta",
+        "nome": "Lenhador",
+        "recurso": "madeira"
+      },
+      {
+        "id": "minerador",
+        "grupo": "Coleta",
+        "nome": "Minerador",
+        "recurso": "minerio"
+      },
+      {
+        "id": "canteiro",
+        "grupo": "Coleta",
+        "nome": "Canteiro",
+        "recurso": "pedra"
+      },
+      {
+        "id": "pescador",
+        "grupo": "Coleta",
+        "nome": "Pescador",
+        "sem_dados": "Os arquivos públicos do jogo não dizem onde ficam os pontos de pesca de cada zona, então o mapa ainda não filtra a pesca."
+      },
+      {
+        "id": "tecelao",
+        "grupo": "Refino",
+        "nome": "Tecelão (fibra → tecido)",
+        "bonus": [
+          "fiber"
+        ]
+      },
+      {
+        "id": "curtidor",
+        "grupo": "Refino",
+        "nome": "Curtidor (couro)",
+        "bonus": [
+          "hide"
+        ]
+      },
+      {
+        "id": "carpinteiro",
+        "grupo": "Refino",
+        "nome": "Carpinteiro (madeira → tábuas)",
+        "bonus": [
+          "wood"
+        ]
+      },
+      {
+        "id": "fundidor",
+        "grupo": "Refino",
+        "nome": "Fundidor (minério → barras)",
+        "bonus": [
+          "ore"
+        ]
+      },
+      {
+        "id": "pedreiro",
+        "grupo": "Refino",
+        "nome": "Pedreiro (pedra → blocos)",
+        "bonus": [
+          "rock"
+        ]
+      },
+      {
+        "id": "guerreiro",
+        "grupo": "Fabricação",
+        "nome": "Forja do guerreiro",
+        "bonus": [
+          "sword",
+          "axe",
+          "mace",
+          "hammer",
+          "crossbow",
+          "knuckles",
+          "plate_armor",
+          "plate_helmet",
+          "plate_shoes",
+          "offhand"
+        ]
+      },
+      {
+        "id": "cacador",
+        "grupo": "Fabricação",
+        "nome": "Cabana do caçador",
+        "bonus": [
+          "bow",
+          "spear",
+          "naturestaff",
+          "dagger",
+          "quarterstaff",
+          "shapeshifterstaff",
+          "leather_armor",
+          "leather_helmet",
+          "leather_shoes",
+          "offhand"
+        ]
+      },
+      {
+        "id": "mago",
+        "grupo": "Fabricação",
+        "nome": "Torre do mago",
+        "bonus": [
+          "firestaff",
+          "holystaff",
+          "arcanestaff",
+          "froststaff",
+          "cursestaff",
+          "cloth_armor",
+          "cloth_helmet",
+          "cloth_shoes",
+          "offhand"
+        ]
+      },
+      {
+        "id": "ferramenteiro",
+        "grupo": "Fabricação",
+        "nome": "Ferramenteiro",
+        "bonus": [
+          "tools",
+          "gatherergear",
+          "bag",
+          "cape"
+        ]
+      },
+      {
+        "id": "cozinheiro",
+        "grupo": "Outras",
+        "nome": "Cozinheiro",
+        "bonus": [
+          "food"
+        ]
+      },
+      {
+        "id": "alquimista",
+        "grupo": "Outras",
+        "nome": "Alquimista",
+        "bonus": [
+          "potion"
+        ]
+      },
+      {
+        "id": "criador",
+        "grupo": "Outras",
+        "nome": "Criador de animais",
+        "bonus": [
+          "meat_chicken",
+          "meat_cow",
+          "meat_goat",
+          "meat_goose",
+          "meat_pig",
+          "meat_sheep"
+        ]
+      }
+    ]
   }
 }

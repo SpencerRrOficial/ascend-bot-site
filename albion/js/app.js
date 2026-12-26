@@ -83,15 +83,25 @@ function mostrarFicha(z, painel) {
 
 function montarFiltros(zonas, dados, mapa) {
   const { nomes, faccoes, textosZonas, encantamento } = dados;
-  const profissoes = textosZonas.ideal.recursos;
+  const profs = textosZonas.profissoes.lista;
+  const prof = Object.fromEntries(profs.map((p) => [p.id, p]));
+  const temBonus = (z, p) => !!(z.bonus && z.bonus.especial && p.bonus.some((k) => z.bonus.especial[k] > 0));
   const unicos = (lista) => [...new Set(lista.filter((v) => v != null))];
   const tiersRecurso = unicos(zonas.flatMap((z) => Object.values(z.recursos || {}).flat())).sort((a, b) => a - b);
-  // recursos que contam para o filtro: as profissões escolhidas, ou todos se nenhuma
-  const recursosAlvo = (z, esc) => Object.keys(z.recursos || {}).filter((r) => !esc.recurso.size || esc.recurso.has(r));
+  // recursos que contam para o filtro de tier: os das profissões de coleta escolhidas, ou todos se nenhuma
+  const coletaEscolhida = (esc) => [...esc.prof].map((id) => prof[id]).filter((p) => p && p.recurso).map((p) => p.recurso);
+  const recursosAlvo = (z, esc) => {
+    const alvo = coletaEscolhida(esc);
+    return Object.keys(z.recursos || {}).filter((r) => !alvo.length || alvo.includes(r));
+  };
   const grupos = [
-    { chave: 'recurso', titulo: 'Profissão (coleta)', opcoes: Object.keys(nomes.recursos),
-      nome: (v) => `${(profissoes[v] || [v])[0]} · ${rotulo('recursos', nomes, v)}`,
-      teste: (z, sel) => [...sel].some((r) => z.recursos && z.recursos[r]) },
+    { chave: 'prof', titulo: 'Profissão', opcoes: profs.map((p) => p.id), nome: (v) => prof[v].nome,
+      secao: (v) => prof[v].grupo,
+      teste: (z, sel) => {
+        const validas = [...sel].map((id) => prof[id]).filter((p) => p && !p.sem_dados);
+        if (!validas.length) return true;   // só "Pescador": não há dados para filtrar
+        return validas.some((p) => (p.recurso ? !!(z.recursos && z.recursos[p.recurso]) : temBonus(z, p)));
+      } },
     { chave: 'tierRecurso', titulo: 'Tier do recurso', opcoes: tiersRecurso, nome: (v) => `T${v}`,
       teste: (z, sel, esc) => recursosAlvo(z, esc).some((r) => z.recursos[r].some((t) => sel.has(t))) },
     { chave: 'cat', titulo: 'Tipo de zona', opcoes: ['azul', 'amarela', 'vermelha', 'preta', 'cidade'],
@@ -109,8 +119,15 @@ function montarFiltros(zonas, dados, mapa) {
   for (const g of grupos) {
     const bloco = criar('fieldset', 'albion-grupo');
     bloco.append(criar('legend', null, g.titulo));
-    const chips = criar('div', 'albion-chips');
+    let chips = criar('div', 'albion-chips');
+    let secaoAtual = null;
     for (const op of g.opcoes) {
+      if (g.secao && g.secao(op) !== secaoAtual) {
+        secaoAtual = g.secao(op);
+        if (chips.children.length) bloco.append(chips);
+        bloco.append(criar('p', 'albion-subgrupo', secaoAtual));
+        chips = criar('div', 'albion-chips');
+      }
       const b = criar('button', `albion-chip ${g.chave === 'cat' ? 'cat-' + op : ''}`, g.nome(op));
       b.type = 'button';
       b.setAttribute('aria-pressed', 'false');
@@ -153,44 +170,91 @@ function montarFiltros(zonas, dados, mapa) {
     const v = tab && (tab[String(tier)] || tab.demais);
     return tier >= 4 && v ? Math.round((100 - v[0]) * 10) / 10 : 0;
   }
+  const irPara = (z) => {
+    if (MOBILE.matches) document.querySelector('[data-fechar="filtros"]')?.click();
+    mapa.selecionar(z.id);
+    mapa.focar(z.id);
+  };
+  function itemLista(z, nome, detalhe, cat) {
+    const li = criar('li');
+    const b = criar(z ? 'button' : 'div', 'albion-melhor');
+    if (z) { b.type = 'button'; b.addEventListener('click', () => irPara(z)); }
+    b.append(criar('span', `albion-ponto cat-${cat}`), criar('strong', null, nome), criar('small', null, detalhe));
+    li.append(b);
+    return li;
+  }
+
   function melhores() {
     const caixa = $('#melhores');
-    const sel = escolhidos.recurso;
-    if (!sel.size) { caixa.hidden = true; return; }
-    const tiersSel = escolhidos.tierRecurso;
-    const linhas = [];
-    for (const z of zonas) {
-      if (!passa(z)) continue;
-      for (const r of recursosAlvo(z, escolhidos)) {
-        const tiers = z.recursos[r].filter((t) => !tiersSel.size || tiersSel.has(t));
-        if (!tiers.length) continue;
-        const tier = Math.max(...tiers);
-        linhas.push({ z, r, tier, enc: chanceEncantado(z, tier) });
+    const escolhidas = [...escolhidos.prof].map((id) => prof[id]).filter(Boolean);
+    if (!escolhidas.length) { caixa.hidden = true; return; }
+    const itens = [];
+    const nota = (t) => itens.push(criar('li', 'albion-suave albion-melhor-nota', t));
+
+    // coleta: zonas com o recurso, do maior tier para o menor
+    const coleta = escolhidas.filter((p) => p.recurso);
+    if (coleta.length) {
+      const tiersSel = escolhidos.tierRecurso;
+      const linhas = [];
+      for (const z of zonas) {
+        if (!passa(z)) continue;
+        for (const p of coleta) {
+          const lista = (z.recursos && z.recursos[p.recurso]) || [];
+          const tiers = lista.filter((t) => !tiersSel.size || tiersSel.has(t));
+          if (!tiers.length) continue;
+          const tier = Math.max(...tiers);
+          linhas.push({ z, r: p.recurso, tier, enc: chanceEncantado(z, tier) });
+        }
+      }
+      linhas.sort((a, b) => b.tier - a.tier || b.enc - a.enc || PERIGO[a.z.cat] - PERIGO[b.z.cat] || a.z.nome.localeCompare(b.z.nome));
+      itens.push(criar('li', 'albion-melhor-titulo', `Onde coletar (${coleta.map((p) => p.nome.toLowerCase()).join(', ')})`));
+      nota(linhas.length ? 'Do maior tier para o menor; no empate, mais chance de recurso encantado e depois a zona mais segura.'
+                         : 'Nenhuma zona com esse recurso nos filtros escolhidos.');
+      for (const { z, r, tier, enc } of linhas.slice(0, 12)) {
+        const info = [`${rotulo('recursos', nomes, r)} até T${tier}`];
+        if (enc) info.push(`${String(enc).replace('.', ',')}% encantado`);
+        info.push(rotulo('categorias', nomes, z.cat));
+        itens.push(itemLista(z, z.nome, info.join(' · '), z.cat));
+      }
+      if (linhas.length > 12) nota(`…e mais ${linhas.length - 12} no mapa.`);
+    }
+
+    // refino, fabricação e outras: cidades com bônus para os itens da profissão (bônus do arquivo do jogo)
+    const cidadesProf = escolhidas.filter((p) => p.bonus);
+    if (cidadesProf.length) {
+      const extras = dados.cidades.cidades.filter((c) => !c.no_mapa);   // ex.: Brecilien, fora do mapa do mundo
+      const semOutrosFiltros = ['cat', 'tier', 'bioma', 'dona'].every((k) => !escolhidos[k].size || (k === 'cat' && escolhidos.cat.has('cidade')));
+      const linhas = [];
+      const somar = (z, c, p) => {
+        const esp = (c.bonus && c.bonus.especial) || {};
+        const itensBonus = p.bonus.filter((k) => esp[k] > 0).map((k) => [k, esp[k]]);
+        if (!itensBonus.length) return;
+        const maior = Math.max(...itensBonus.map(([, v]) => v));
+        linhas.push({ z, c, p, itensBonus, maior });
+      };
+      for (const p of cidadesProf) {
+        for (const z of zonas) if (z.bonus && passa(z)) somar(z, z, p);
+        if (semOutrosFiltros) for (const c of extras) somar(null, c, p);
+      }
+      linhas.sort((a, b) => b.maior - a.maior || b.itensBonus.length - a.itensBonus.length || a.c.nome.localeCompare(b.c.nome));
+      itens.push(criar('li', 'albion-melhor-titulo', `Onde produzir (${cidadesProf.map((p) => p.nome.split(' (')[0].toLowerCase()).join(', ')})`));
+      nota(linhas.length ? 'Cidades com bônus extra para estes itens, do maior para o menor. Além disso, toda cidade tem um bônus geral de refino e fabricação (veja no painel da cidade).'
+                         : 'Nenhuma cidade com bônus para isso nos filtros escolhidos.');
+      for (const { z, c, p, itensBonus } of linhas.slice(0, 12)) {
+        const det = itensBonus.sort((a, b) => b[1] - a[1]).slice(0, 4)
+          .map(([k, v]) => `${rotulo('itens_bonus', nomes, k)} +${Math.round(v * 100)}%`).join(', ')
+          + (itensBonus.length > 4 ? ` e mais ${itensBonus.length - 4}` : '');
+        const nome = cidadesProf.length > 1 ? `${c.nome} · ${p.nome.split(' (')[0]}` : c.nome;
+        itens.push(itemLista(z, nome, z ? det : `${det} · fica fora do mapa do mundo`, 'cidade'));
       }
     }
-    linhas.sort((a, b) => b.tier - a.tier || b.enc - a.enc || PERIGO[a.z.cat] - PERIGO[b.z.cat] || a.z.nome.localeCompare(b.z.nome));
-    const nomesProf = [...sel].map((r) => (profissoes[r] || [r])[0].toLowerCase());
-    $('#melhores-titulo').textContent = `Onde coletar: ${nomesProf.join(', ')}`;
-    $('#melhores-regra').textContent = linhas.length
-      ? 'Do maior tier para o menor; no empate, mais chance de recurso encantado e depois a zona mais segura.'
-      : 'Nenhuma zona com esse recurso nos filtros escolhidos.';
-    const itens = linhas.slice(0, 12).map(({ z, r, tier, enc }) => {
-      const li = criar('li');
-      const b = criar('button', 'albion-melhor');
-      b.type = 'button';
-      const info = [`${rotulo('recursos', nomes, r)} até T${tier}`];
-      if (enc) info.push(`${String(enc).replace('.', ',')}% encantado`);
-      info.push(rotulo('categorias', nomes, z.cat));
-      b.append(criar('span', `albion-ponto cat-${z.cat}`), criar('strong', null, z.nome), criar('small', null, info.join(' · ')));
-      b.addEventListener('click', () => {
-        if (MOBILE.matches) document.querySelector('[data-fechar="filtros"]')?.click();
-        mapa.selecionar(z.id);
-        mapa.focar(z.id);
-      });
-      li.append(b);
-      return li;
-    });
-    if (linhas.length > 12) itens.push(criar('li', 'albion-suave', `…e mais ${linhas.length - 12} no mapa.`));
+
+    for (const p of escolhidas.filter((p) => p.sem_dados)) {
+      itens.push(criar('li', 'albion-melhor-titulo', p.nome));
+      nota(p.sem_dados);
+    }
+    $('#melhores-titulo').textContent = 'Onde farmar e produzir';
+    $('#melhores-regra').textContent = '';
     $('#melhores-lista').replaceChildren(...itens);
     caixa.hidden = false;
   }

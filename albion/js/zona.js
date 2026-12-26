@@ -498,6 +498,13 @@ export class PainelZona {
     }
     const ref = Object.keys(ideal.recursos).filter((r) => z.bonus && z.bonus.especial && z.bonus.especial[RECURSO_JOGO[r]] >= 0.4);
     for (const r of ref) chips.push([ideal.recursos[r][1], `bônus de +${pct(z.bonus.especial[RECURSO_JOGO[r]])} nesta cidade`]);
+    // nas cidades: profissões de refino, fabricação e outras com bônus aqui
+    const esp = (z.bonus && z.bonus.especial) || {};
+    for (const p of (this.textos.profissoes || {}).lista || []) {
+      if (!p.bonus || p.bonus.every((k) => !(esp[k] > 0)) || ref.length && p.grupo === 'Refino') continue;
+      const maior = Math.max(...p.bonus.map((k) => esp[k] || 0));
+      chips.push([p.nome.split(' (')[0], `bônus de até +${pct(maior)} aqui`]);
+    }
     const d = z.dungeons || {};
     if (d.grupo) chips.push([cont.dungeon_grupo, `${d.grupo} na zona`]);
     if (d.solo) chips.push([cont.dungeon_solo, `${d.solo} na zona`]);

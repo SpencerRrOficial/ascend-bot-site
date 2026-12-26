@@ -239,7 +239,13 @@
 .albion-melhores h2 { margin: 0 0 4px; font-family: var(--titulo); font-size: 1rem; color: var(--ouro2); }
 .albion-melhores p { margin: 0 0 8px; }
 .albion-melhores ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: melhor; }
-.albion-melhores li { counter-increment: melhor; }
+.albion-melhor { counter-increment: melhor; }
+.albion-melhor-titulo { counter-reset: melhor; margin-top: 10px; font-weight: 700; color: var(--ouro2); font-size: .88rem; }
+.albion-melhor-titulo:first-child { margin-top: 0; }
+.albion-melhor-nota { font-size: .78rem; margin-bottom: 2px; }
+div.albion-melhor { cursor: default; opacity: .8; }
+.albion-subgrupo { margin: 8px 0 5px; font-size: .74rem; color: var(--suave); }
+.albion-subgrupo:first-of-type { margin-top: 0; }
 .albion-melhor {
   display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 2px 8px; width: 100%; padding: 8px 10px;
   text-align: left; font: inherit; color: var(--texto); background: var(--marinho3); border: 1px solid var(--linha); border-radius: 11px; cursor: pointer;
