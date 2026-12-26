@@ -59,19 +59,21 @@
     linear-gradient(180deg, var(--marinho2), var(--marinho));
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .02), 0 20px 50px rgba(0, 0, 0, .35);
 }
-.albion-svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.albion-svg { display: block; width: 100%; height: 100%; transform-origin: 0 0; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .albion-svg:active { cursor: grabbing; }
+.albion-svg.mexendo { will-change: transform; }
+.albion-svg.mexendo .zona { cursor: grabbing; }
 .albion-carregando[hidden] { display: none; }
 .albion-carregando { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--suave); text-align: center; padding: 20px; }
 
 /* oceano e costa */
 .albion-svg .oceano { fill: #0c2746; }
 .albion-svg .oceano-ondas .onda, .albion-svg pattern .onda { fill: none; stroke: rgba(150, 195, 255, .13); stroke-width: .7; }
-.albion-svg .agua-rasa { fill: none; stroke: rgba(84, 170, 205, .30); stroke-width: 26px; stroke-linejoin: round; }
-.albion-svg .areia { fill: #d6c28a; stroke: #d6c28a; stroke-width: 7px; stroke-linejoin: round; }
+.albion-svg .agua-rasa { fill: none; stroke: rgba(84, 170, 205, .30); stroke-width: 5; stroke-linejoin: round; }
+.albion-svg .areia { fill: #d6c28a; stroke: #d6c28a; stroke-width: 1.3; stroke-linejoin: round; }
 
 /* zonas — modo Terreno: cor do bioma, borda com a cor do perigo */
-.albion-svg .zona { stroke-width: 1.6; transition: opacity .2s, fill .2s; cursor: pointer; }
+.albion-svg .zona { stroke-width: calc(1.6px * var(--u, .3)); cursor: pointer; }
 .albion-svg .bioma-floresta { fill: #4e7b3d; }
 .albion-svg .bioma-pantano { fill: #3c5d50; }
 .albion-svg .bioma-estepe { fill: #b5975a; }
@@ -82,10 +84,10 @@
 .albion-svg .zona.cat-amarela { stroke: #f4cf52; }
 .albion-svg .zona.cat-vermelha { stroke: #ff5b4b; }
 .albion-svg .zona.cat-preta { stroke: #191424; }
-.albion-svg .zona.cat-cidade { stroke: #ffe9a6; stroke-width: 2.2; }
+.albion-svg .zona.cat-cidade { stroke: #ffe9a6; stroke-width: calc(2.2px * var(--u, .3)); }
 
 /* modo Perigo: só as cores de PvP */
-.albion-svg.modo-perigo .zona { stroke: rgba(10, 20, 48, .9); stroke-width: 1; }
+.albion-svg.modo-perigo .zona { stroke: rgba(10, 20, 48, .9); stroke-width: calc(1px * var(--u, .3)); }
 .albion-svg.modo-perigo .cat-azul { fill: var(--z-azul); }
 .albion-svg.modo-perigo .cat-amarela { fill: var(--z-amarela); }
 .albion-svg.modo-perigo .cat-vermelha { fill: var(--z-vermelha); }
@@ -94,11 +96,11 @@
 .albion-svg.modo-perigo .icone:not(.icone-cidade) { display: none; }
 
 .albion-svg .zona.apagada { opacity: .15; }
-@media (hover: hover) { .albion-svg .zona:hover { stroke: var(--ouro2); stroke-width: 2.4; } }
-.albion-svg .zona.selecionada { stroke: #fff5cc; stroke-width: 3; opacity: 1; filter: drop-shadow(0 0 5px rgba(247, 218, 130, .9)); }
+@media (hover: hover) { .albion-svg:not(.mexendo) .zona:hover { stroke: var(--ouro2); stroke-width: calc(2.4px * var(--u, .3)); } }
+.albion-svg .zona.selecionada { stroke: #fff5cc; stroke-width: calc(3.2px * var(--u, .3)); opacity: 1; }
 
 /* paisagem ilustrada (desenhada por nós a partir do bioma de cada zona) */
-.albion-svg .paisagem { pointer-events: none; transition: opacity .2s; }
+.albion-svg .paisagem { pointer-events: none; }
 .albion-svg .p-arvSombra { fill: #2a4720; }
 .albion-svg .p-arvCopa { fill: #5b8f42; }
 .albion-svg .p-arvLuz { fill: #84b463; }
@@ -114,13 +116,13 @@
 .albion-svg .p-neve { fill: #f3f5f8; }
 .albion-svg .p-estrada { display: none; }
 .albion-svg.zoom-medio .p-estrada { display: block; }
-.albion-svg .p-estrada { fill: none; stroke: #ead9ab; stroke-width: 1.5; stroke-dasharray: 4 3; stroke-linecap: round; opacity: .75; }
+.albion-svg .p-estrada { fill: none; stroke: #ead9ab; stroke-width: calc(1.5px * var(--u, .3)); stroke-dasharray: 1.2 .9; stroke-linecap: round; opacity: .75; }
 .albion-svg.modo-perigo .paisagem path:not(.p-estrada) { display: none; }
 .albion-svg.modo-perigo .p-estrada { stroke: rgba(232, 190, 74, .35); stroke-dasharray: none; }
 .albion-svg.filtrando .paisagem { opacity: .28; }
 
 /* castelos, torres, dungeons e portais (posição tirada dos dados, aproximada dentro da zona) */
-.albion-svg .ponto { display: none; fill-rule: evenodd; stroke: #1b1206; stroke-width: 1; cursor: pointer; }
+.albion-svg .ponto { display: none; fill-rule: evenodd; stroke: #1b1206; stroke-width: calc(.9px * var(--u, .3)); cursor: pointer; }
 .albion-svg.zoom-medio .ponto { display: block; }
 .albion-svg .ponto-castelo { fill: #f1cf6a; }
 .albion-svg .ponto-torre { fill: #e2dccd; }
@@ -129,9 +131,9 @@
 .albion-svg .ponto-portal_teleporte { fill: #7ac7ff; }
 .albion-svg .ponto-portal_inferno { fill: #ff7043; }
 .albion-svg .ponto-covil_contrabandistas { fill: #d6d6d6; }
-.albion-svg .ponto-cidade { display: block; fill: #f1cf6a; stroke: #4a3200; stroke-width: 1.2; }
+.albion-svg .ponto-cidade { display: block; fill: #f1cf6a; stroke: #4a3200; stroke-width: calc(.5px * var(--u, .3)); }
 .albion-svg .ponto.apagada { opacity: .2; }
-@media (hover: hover) { .albion-svg .ponto:hover { stroke: #fff5cc; stroke-width: 2; } }
+@media (hover: hover) { .albion-svg:not(.mexendo) .ponto:hover { stroke: #fff5cc; stroke-width: calc(1.6px * var(--u, .3)); } }
 .pagina-albion .ceu-festa { display: none; }
 
 /* rótulos: o tamanho na tela fica fixo em qualquer zoom (--u = unidades do mapa por pixel) */
@@ -149,12 +151,12 @@
 .albion-zoom { position: absolute; right: 12px; top: 12px; display: grid; gap: 6px; }
 .albion-zoom button {
   width: 42px; height: 42px; border-radius: 12px; font-size: 1.3rem; line-height: 1; color: var(--ouro2); cursor: pointer;
-  background: rgba(10, 20, 48, .82); border: 1px solid var(--linha); backdrop-filter: blur(6px);
+  background: rgba(10, 20, 48, .94); border: 1px solid var(--linha);
 }
 .albion-legenda {
   position: absolute; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 4px 10px; max-width: calc(100% - 80px);
   margin: 0; padding: 7px 12px; list-style: none; font-size: .78rem; color: var(--suave);
-  background: rgba(10, 20, 48, .78); border: 1px solid var(--linha); border-radius: 12px; backdrop-filter: blur(6px);
+  background: rgba(10, 20, 48, .92); border: 1px solid var(--linha); border-radius: 12px;
 }
 .albion-legenda li { display: flex; align-items: center; gap: 5px; }
 .albion-legenda [data-legenda="perigo"], .modo-perigo-ativo .albion-legenda [data-legenda="terreno"] { display: none; }
@@ -177,8 +179,8 @@
 /* ---------------------------------------------------------------- ficha da zona */
 .albion-ficha {
   position: absolute; left: 10px; right: 10px; bottom: 10px; max-height: 46%; overflow: auto; padding: 14px 16px 12px;
-  background: rgba(12, 22, 52, .95); border: 1px solid rgba(232, 190, 74, .45); border-radius: 18px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, .5); backdrop-filter: blur(10px);
+  background: rgba(12, 22, 52, .98); border: 1px solid rgba(232, 190, 74, .45); border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
   animation: albion-subir .22s ease-out;
 }
 @keyframes albion-subir { from { transform: translateY(16px); opacity: 0; } }
@@ -267,7 +269,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .albion-ficha { animation: none; }
-  .albion-filtros, .albion-avalon, .albion-svg .zona { transition: none; }
+  .albion-filtros, .albion-avalon { transition: none; }
 }
 
 /* ---------------------------------------------------------------- celular estreito */

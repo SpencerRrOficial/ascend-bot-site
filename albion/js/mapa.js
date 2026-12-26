@@ -31,7 +31,7 @@ export class Mapa {
     this.montar(zonas);
     this.ouvir();
     this.verTudo(false);
-    new ResizeObserver(() => this.aplicar()).observe(svg);
+    new ResizeObserver(() => { this.terminarGesto(); this.aplicar(); }).observe(svg);
   }
 
   montar(zonas) {
@@ -55,8 +55,8 @@ export class Mapa {
 
     // Costa: o contorno de todas as zonas juntas, desenhado largo por baixo (água rasa + areia).
     const todas = zonas.map((z) => caminho(z.forma)).join('');
-    const aguaRasa = el('path', { d: todas, class: 'agua-rasa', 'vector-effect': 'non-scaling-stroke', ...sem });
-    const areia = el('path', { d: todas, class: 'areia', 'vector-effect': 'non-scaling-stroke', ...sem });
+    const aguaRasa = el('path', { d: todas, class: 'agua-rasa', ...sem });
+    const areia = el('path', { d: todas, class: 'areia', ...sem });
 
     const camadaZonas = el('g', { class: 'zonas' });
     const rotulos = el('g', { class: 'rotulos', ...sem });
@@ -65,14 +65,13 @@ export class Mapa {
     const { caminhos, pontos } = desenharPaisagem(zonas);
     const paisagem = el('g', { class: 'paisagem', ...sem });
     for (const [classe, d] of Object.entries(caminhos)) {
-      if (d) paisagem.append(el('path', { d, class: `p-${classe}`, ...(classe === 'estrada' ? { 'vector-effect': 'non-scaling-stroke' } : {}) }));
+      if (d) paisagem.append(el('path', { d, class: `p-${classe}`,  }));
     }
     // Castelos, torres, dungeons e portais: cada um é um elemento, para mostrar o nome ao passar o mouse.
     const camadaPontos = el('g', { class: 'pontos' });
     this.pontosDaZona = new Map();
     for (const p of pontos) {
-      const icone = el('path', { d: p.d, transform: p.transform, class: `ponto ponto-${p.t}`, 'data-id': p.zona.id,
-                                 'vector-effect': 'non-scaling-stroke' });
+      const icone = el('path', { d: p.d, transform: p.transform, class: `ponto ponto-${p.t}`, 'data-id': p.zona.id });
       const titulo = el('title');
       titulo.textContent = p.t === 'cidade' ? p.zona.nome : `${NOMES_PONTOS[p.t]}${p.nome ? ': ' + p.nome : ''} · ${p.zona.nome}`;
       icone.append(titulo);
@@ -83,8 +82,7 @@ export class Mapa {
 
     this.elementos = new Map();
     for (const z of zonas) {
-      const p = el('path', { d: caminho(z.forma), class: `zona cat-${z.cat} bioma-${z.bioma || 'nenhum'}`, 'data-id': z.id,
-                             'vector-effect': 'non-scaling-stroke' });
+      const p = el('path', { d: caminho(z.forma), class: `zona cat-${z.cat} bioma-${z.bioma || 'nenhum'}`, 'data-id': z.id });
       const titulo = el('title');
       titulo.textContent = z.nome;
       p.append(titulo);
@@ -111,13 +109,29 @@ export class Mapa {
   }
 
   // ------------------------------------------------------------ visão (viewBox)
+  //
+  // Durante um gesto (arrastar, pinça, roda) o mapa NÃO é redesenhado: o navegador só desliza e aumenta a imagem
+  // já pronta (transform, feito pela placa de vídeo). Quando o gesto acaba, a visão nova vira o viewBox e o mapa é
+  // redesenhado uma vez, nítido. É assim que os mapas da internet ficam lisos no celular.
+
+  tela() {
+    return { w: this.svg.clientWidth || 1, h: this.svg.clientHeight || 1 };
+  }
+
+  /** Deixa a visão com a mesma proporção da tela (sem faixas sobrando), mantendo o centro. */
+  proporcao(v) {
+    const { w: W, h: H } = this.tela();
+    const cx = v.x + v.w / 2, cy = v.y + v.h / 2;
+    let w = v.w, h = v.h;
+    if (w / h < W / H) w = h * W / H; else h = w * H / W;
+    return { x: cx - w / 2, y: cy - h / 2, w, h };
+  }
 
   aplicar() {
-    const v = this.visao;
-    if (!v) return;
+    if (!this.visao) return;
+    const v = this.visao = this.proporcao(this.visao);
     this.svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
-    const largura = this.svg.clientWidth || 1, altura = this.svg.clientHeight || 1;
-    const unidade = Math.max(v.w / largura, v.h / altura);   // unidades do mapa por pixel de tela
+    const unidade = v.w / this.tela().w;   // unidades do mapa por pixel de tela
     this.svg.style.setProperty('--u', unidade);
     // rótulos aparecem conforme o tamanho de uma zona na tela (uma zona tem uns 20 de diâmetro no mapa)
     const zonaNaTela = 20 / unidade;
@@ -125,12 +139,21 @@ export class Mapa {
     this.svg.classList.toggle('zoom-perto', zonaNaTela >= 74);
   }
 
+  escala(v) {
+    const L = this.limites;
+    return Math.max(v.w / L.w, v.h / L.h);
+  }
+
+  limitesEscala() {
+    return [1 / ZOOM_MAX, this.folgaTela() / ZOOM_MIN];
+  }
+
   limitar(v) {
     // escala = quanto do mapa cabe na visão (1 = o mapa inteiro, no lado que mais aperta)
     const L = this.limites;
-    const escala = Math.max(v.w / L.w, v.h / L.h);
-    const alvo = Math.min(Math.max(escala, 1 / ZOOM_MAX), 1 / ZOOM_MIN * this.folgaTela());
-    const f = alvo / escala;
+    const escala = this.escala(v);
+    const [min, max] = this.limitesEscala();
+    const f = Math.min(Math.max(escala, min), max) / escala;
     const w = v.w * f, h = v.h * f;
     const cx = Math.min(Math.max(v.x + v.w / 2, L.x), L.x + L.w);
     const cy = Math.min(Math.max(v.y + v.h / 2, L.y), L.y + L.h);
@@ -139,64 +162,115 @@ export class Mapa {
 
   /** Em telas com proporção diferente do mapa, a visão "mapa inteiro" sobra de um lado: aceita essa folga. */
   folgaTela() {
-    const L = this.limites;
-    const largura = this.svg.clientWidth || L.w, altura = this.svg.clientHeight || L.h;
-    const tela = largura / altura, mapa = L.w / L.h;
+    const L = this.limites, { w, h } = this.tela();
+    const tela = w / h, mapa = L.w / L.h;
     return Math.max(tela / mapa, mapa / tela);
   }
 
-  /** Converte um ponto da tela (px) para coordenadas do mapa. */
-  ponto(cx, cy) {
-    const p = this.svg.createSVGPoint();
-    p.x = cx; p.y = cy;
-    return p.matrixTransform(this.svg.getScreenCTM().inverse());
-  }
+  // ---- gesto: transform temporário
 
-  zoomEm(cx, cy, fator) {
-    const p = this.ponto(cx, cy);
-    const v = this.visao;
-    const novo = { w: v.w / fator, h: v.h / fator };
-    novo.x = p.x - (p.x - v.x) / fator;
-    novo.y = p.y - (p.y - v.y) / fator;
-    this.visao = this.limitar(novo);
-    this.aplicar();
-  }
-
-  mover(dxTela, dyTela) {
-    const a = this.ponto(0, 0), b = this.ponto(dxTela, dyTela);
-    const v = this.visao;
-    this.visao = this.limitar({ ...v, x: v.x - (b.x - a.x), y: v.y - (b.y - a.y) });
-    this.aplicar();
-  }
-
-  irPara(alvo, animar = true) {
-    alvo = this.limitar(alvo);
-    if (!animar || semAnimacao() || !this.visao) { this.visao = alvo; this.aplicar(); return; }
-    const inicio = { ...this.visao }, t0 = performance.now(), duracao = 380;
+  /** Para uma animação em andamento, ficando onde ela estava (o usuário mexeu no meio dela). */
+  interromper() {
+    if (!this.irParaAtual) return;
+    this.irParaAtual = null;
     cancelAnimationFrame(this.animacao);
+    this.terminarGesto();
+  }
+
+  comecarGesto() {
+    this.interromper();
+    if (this.gesto) return;
+    const r = this.svg.getBoundingClientRect();
+    this.gesto = { k: 1, tx: 0, ty: 0, esq: r.left, topo: r.top };
+    this.svg.classList.add('mexendo');
+  }
+
+  desenharGesto() {
+    if (this.quadro) return;
+    this.quadro = requestAnimationFrame(() => {
+      this.quadro = 0;
+      const g = this.gesto;
+      if (g) this.svg.style.transform = `translate(${g.tx}px, ${g.ty}px) scale(${g.k})`;
+    });
+  }
+
+  gestoZoom(cx, cy, fator) {
+    this.comecarGesto();
+    const g = this.gesto;
+    const [min, max] = this.limitesEscala();
+    const atual = this.escala(this.visao) / g.k;
+    fator = atual / Math.min(Math.max(atual / fator, min), max);
+    const lx = cx - g.esq, ly = cy - g.topo;
+    g.tx = fator * (g.tx - lx) + lx;
+    g.ty = fator * (g.ty - ly) + ly;
+    g.k *= fator;
+    this.desenharGesto();
+  }
+
+  gestoMover(dx, dy) {
+    this.comecarGesto();
+    this.gesto.tx += dx;
+    this.gesto.ty += dy;
+    this.desenharGesto();
+  }
+
+  terminarGesto() {
+    const g = this.gesto;
+    if (!g) return;
+    this.gesto = null;
+    cancelAnimationFrame(this.quadro);
+    this.quadro = 0;
+    const v = this.visao, s = this.tela().w / v.w;   // pixels por unidade
+    this.visao = this.limitar({ x: v.x - g.tx / g.k / s, y: v.y - g.ty / g.k / s, w: v.w / g.k, h: v.h / g.k });
+    this.svg.style.transform = '';
+    this.svg.classList.remove('mexendo');
+    this.aplicar();
+  }
+
+  /** Vai até uma visão, com animação feita também por transform (leve) e um redesenho só no fim. */
+  irPara(alvo, animar = true) {
+    this.interromper();
+    this.terminarGesto();
+    alvo = this.limitar(this.proporcao(alvo));
+    if (!animar || semAnimacao() || !this.visao) { this.visao = alvo; this.aplicar(); return; }
+    const v = this.visao, s = this.tela().w / v.w;
+    const kFim = v.w / alvo.w, txFim = -kFim * (alvo.x - v.x) * s, tyFim = -kFim * (alvo.y - v.y) * s;
+    const t0 = performance.now(), duracao = 380;
+    this.comecarGesto();
     const passo = (agora) => {
       const t = Math.min(1, (agora - t0) / duracao), e = 1 - Math.pow(1 - t, 3);
-      this.visao = { x: inicio.x + (alvo.x - inicio.x) * e, y: inicio.y + (alvo.y - inicio.y) * e,
-                     w: inicio.w + (alvo.w - inicio.w) * e, h: inicio.h + (alvo.h - inicio.h) * e };
-      this.aplicar();
+      const k = Math.exp(Math.log(kFim) * e);           // zoom em ritmo constante
+      const g = this.gesto;
+      if (!g) return;
+      // mantém a trajetória coerente: interpola o ponto do mapa que fica no canto da tela
+      const frac = Math.abs(kFim - 1) < 1e-3 ? e : (k - 1) / (kFim - 1);
+      g.k = k; g.tx = txFim * frac; g.ty = tyFim * frac;
+      this.svg.style.transform = `translate(${g.tx}px, ${g.ty}px) scale(${g.k})`;
       if (t < 1) this.animacao = requestAnimationFrame(passo);
+      else concluir();
     };
+    // conclui mesmo se o navegador pausar os quadros (aba em segundo plano)
+    const concluir = () => {
+      if (this.irParaAtual !== concluir) return;
+      this.irParaAtual = null;
+      cancelAnimationFrame(this.animacao);
+      this.gesto = null; this.svg.style.transform = ''; this.svg.classList.remove('mexendo');
+      this.visao = alvo; this.aplicar();
+    };
+    this.irParaAtual = concluir;
+    setTimeout(concluir, duracao + 120);
     this.animacao = requestAnimationFrame(passo);
   }
 
   verTudo(animar = true) {
     const L = this.limites;
-    const largura = this.svg.clientWidth || L.w, altura = this.svg.clientHeight || L.h;
-    // ajusta a proporção da tela para o mapa caber inteiro
-    let w = L.w, h = L.h;
-    if (w / h < largura / altura) w = h * largura / altura; else h = w * altura / largura;
-    this.irPara({ x: L.x + L.w / 2 - w / 2, y: L.y + L.h / 2 - h / 2, w, h }, animar);
+    this.irPara({ x: L.x, y: L.y, w: L.w, h: L.h }, animar);
   }
 
   focar(id, animar = true) {
     const z = this.zonas.get(id);
     if (!z) return;
-    const largura = this.svg.clientWidth || 1, altura = this.svg.clientHeight || 1;
+    const { w: largura, h: altura } = this.tela();
     const w = this.limites.w / 5, h = w * altura / largura;
     // no celular a ficha cobre a parte de baixo: sobe um pouco a zona
     const desloca = largura < 900 ? h * 0.18 : 0;
@@ -233,13 +307,16 @@ export class Mapa {
 
   ouvir() {
     const svg = this.svg;
+    let fimRoda = 0;
     svg.addEventListener('wheel', (e) => {
       e.preventDefault();
-      this.zoomEm(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0018)));
+      this.gestoZoom(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0018)));
+      clearTimeout(fimRoda);
+      fimRoda = setTimeout(() => this.terminarGesto(), 160);
     }, { passive: false });
 
     svg.addEventListener('pointerdown', (e) => {
-      svg.setPointerCapture(e.pointerId);
+      try { svg.setPointerCapture(e.pointerId); } catch (erro) { /* ponteiro já solto */ }
       this.ponteiros.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (this.ponteiros.size === 1) this.toque = { x: e.clientX, y: e.clientY, t: performance.now(), alvo: e.target };
       else this.toque = null;   // dois dedos: é pinça, não toque
@@ -251,15 +328,15 @@ export class Mapa {
       const atual = { x: e.clientX, y: e.clientY };
       if (this.ponteiros.size === 1) {
         if (this.toque && Math.hypot(atual.x - this.toque.x, atual.y - this.toque.y) > LIMITE_TOQUE) this.toque = null;
-        if (!this.toque) this.mover(atual.x - anterior.x, atual.y - anterior.y);
+        if (!this.toque) this.gestoMover(atual.x - anterior.x, atual.y - anterior.y);
       } else if (this.ponteiros.size === 2) {
         const [outro] = [...this.ponteiros].filter(([id]) => id !== e.pointerId).map(([, p]) => p);
         const dAntes = Math.hypot(anterior.x - outro.x, anterior.y - outro.y);
         const dAgora = Math.hypot(atual.x - outro.x, atual.y - outro.y);
         const meioAntes = { x: (anterior.x + outro.x) / 2, y: (anterior.y + outro.y) / 2 };
         const meioAgora = { x: (atual.x + outro.x) / 2, y: (atual.y + outro.y) / 2 };
-        if (dAntes > 0) this.zoomEm(meioAntes.x, meioAntes.y, dAgora / dAntes);
-        this.mover(meioAgora.x - meioAntes.x, meioAgora.y - meioAntes.y);
+        if (dAntes > 0) this.gestoZoom(meioAntes.x, meioAntes.y, dAgora / dAntes);
+        this.gestoMover(meioAgora.x - meioAntes.x, meioAgora.y - meioAntes.y);
       }
       this.ponteiros.set(e.pointerId, atual);
     });
@@ -272,11 +349,17 @@ export class Mapa {
         this.selecionar(alvo ? alvo.getAttribute('data-id') : null);
       }
       this.toque = null;
+      if (!this.ponteiros.size) this.terminarGesto();
     };
     svg.addEventListener('pointerup', soltar);
     svg.addEventListener('pointercancel', soltar);
 
-    svg.addEventListener('dblclick', (e) => { e.preventDefault(); this.zoomEm(e.clientX, e.clientY, 2); });
+    svg.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      const v = this.visao, r = svg.getBoundingClientRect(), s = this.tela().w / v.w;
+      const mx = v.x + (e.clientX - r.left) / s, my = v.y + (e.clientY - r.top) / s;
+      this.irPara({ x: mx - (mx - v.x) / 2, y: my - (my - v.y) / 2, w: v.w / 2, h: v.h / 2 });
+    });
   }
 
   zoomBotao(tipo) {
