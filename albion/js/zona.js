@@ -20,6 +20,100 @@ function criar(tag, classe, texto) {
 const pct = (v) => `${Math.round(v * 1000) / 10}%`.replace('.', ',');
 const faixa = (t) => `T${t[0]}${t.length > 1 ? '–T' + t[t.length - 1] : ''}`;
 
+// Zoom do mini mapa: roda do mouse, pinça com dois dedos, arrastar, toque duplo e botões.
+// Mexe só no viewBox deste desenho pequeno, então é leve.
+function ativarZoom(svg, moldura) {
+  const base = svg.getAttribute('viewBox').split(' ').map(Number);
+  const [bx, by, bw, bh] = base;
+  let v = { x: bx, y: by, w: bw, h: bh };
+  const MAX = 6;
+  const aplicar = () => {
+    const k = bw / v.w;
+    v.x = Math.min(Math.max(v.x, bx), bx + bw - v.w);
+    v.y = Math.min(Math.max(v.y, by), by + bh - v.h);
+    svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+    svg.style.setProperty('--mmk', k);
+    svg.style.touchAction = k > 1.01 ? 'none' : 'pan-y';
+    moldura.classList.toggle('zp-com-zoom', k > 1.01);
+  };
+  // ponto da tela -> ponto do desenho
+  const ponto = (cx, cy) => {
+    const r = svg.getBoundingClientRect();
+    return [v.x + ((cx - r.left) / r.width) * v.w, v.y + ((cy - r.top) / r.height) * v.h];
+  };
+  const zoom = (fator, cx, cy) => {
+    const r = svg.getBoundingClientRect();
+    const [px, py] = cx == null ? [v.x + v.w / 2, v.y + v.h / 2] : ponto(cx, cy);
+    const w = Math.min(bw, Math.max(bw / MAX, v.w / fator)), h = w * bh / bw;
+    const fx = cx == null ? 0.5 : (cx - r.left) / r.width, fy = cy == null ? 0.5 : (cy - r.top) / r.height;
+    v = { x: px - fx * w, y: py - fy * h, w, h };
+    aplicar();
+  };
+
+  svg.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    zoom(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.002)), e.clientX, e.clientY);
+  }, { passive: false });
+
+  const dedos = new Map();
+  let arrastou = false, inicio = null, ultimoToque = 0;
+  const mover = (e) => {
+    if (!dedos.has(e.pointerId)) return;
+    const antes = [...dedos.values()];
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const agora = [...dedos.values()];
+    const r = svg.getBoundingClientRect();
+    if (agora.length >= 2 && antes.length >= 2) {
+      const d0 = Math.hypot(antes[0].x - antes[1].x, antes[0].y - antes[1].y) || 1;
+      const d1 = Math.hypot(agora[0].x - agora[1].x, agora[0].y - agora[1].y) || 1;
+      zoom(d1 / d0, (agora[0].x + agora[1].x) / 2, (agora[0].y + agora[1].y) / 2);
+      arrastou = true;
+    } else if (agora.length === 1 && bw / v.w > 1.01) {
+      const [a] = antes, [b] = agora;
+      if (Math.hypot(b.x - inicio.x, b.y - inicio.y) > 4) arrastou = true;
+      v.x -= ((b.x - a.x) / r.width) * v.w;
+      v.y -= ((b.y - a.y) / r.height) * v.h;
+      aplicar();
+    }
+  };
+  const soltar = (e) => {
+    dedos.delete(e.pointerId);
+    if (!dedos.size) { window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', soltar); window.removeEventListener('pointercancel', soltar); }
+  };
+  svg.addEventListener('pointerdown', (e) => {
+    if (!dedos.size) {
+      arrastou = false;
+      inicio = { x: e.clientX, y: e.clientY };
+      window.addEventListener('pointermove', mover);
+      window.addEventListener('pointerup', soltar);
+      window.addEventListener('pointercancel', soltar);
+    }
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    // toque duplo (celular) aproxima
+    if (e.pointerType === 'touch') {
+      const t = performance.now();
+      if (t - ultimoToque < 300 && dedos.size === 1) { zoom(2, e.clientX, e.clientY); arrastou = true; }
+      ultimoToque = t;
+    }
+  });
+  // depois de arrastar, o "clique" no fim não abre a saída por engano
+  svg.addEventListener('click', (e) => { if (arrastou) { e.stopPropagation(); e.preventDefault(); arrastou = false; } }, true);
+  svg.addEventListener('dblclick', (e) => { e.preventDefault(); zoom(2, e.clientX, e.clientY); });
+
+  const botoes = criar('div', 'zp-zoom');
+  for (const [rot, nome, acao] of [['+', 'Aproximar o mini mapa', () => zoom(1.6)], ['−', 'Afastar o mini mapa', () => zoom(1 / 1.6)],
+                                   ['⤢', 'Ver a zona inteira', () => { v = { x: bx, y: by, w: bw, h: bh }; aplicar(); }]]) {
+    const b = criar('button', null, rot);
+    b.type = 'button';
+    b.setAttribute('aria-label', nome);
+    b.title = nome;
+    b.addEventListener('click', acao);
+    botoes.append(b);
+  }
+  moldura.append(botoes);
+  aplicar();
+}
+
 export class PainelZona {
   constructor(caixa, dados, mapa) {
     this.caixa = caixa;
@@ -115,7 +209,7 @@ export class PainelZona {
     const aviso = criar('p', 'zp-carregando', 'Carregando o mapa da zona…');
     moldura.append(svg, aviso);
     const legenda = criar('div', 'zp-legenda');
-    s.append(moldura, legenda, criar('p', 'zp-nota', 'Desenho do Asky feito a partir das posições dos arquivos do jogo; as posições são aproximadas. Toque numa seta de saída para ir à zona vizinha.'));
+    s.append(moldura, legenda, criar('p', 'zp-nota', 'Desenho do Asky feito a partir das posições dos arquivos do jogo; as posições são aproximadas. Use a roda do mouse, dois dedos ou os botões para dar zoom e arraste para mover. Toque numa seta de saída para ir à zona vizinha.'));
 
     carregarMinimapas().then((todos) => {
       if (vez !== this.vez) return;   // o usuário já abriu outra zona
@@ -129,6 +223,7 @@ export class PainelZona {
         aoIr: (id) => this.ir(id),
       });
       this.montarLegenda(legenda, svg, contagem);
+      ativarZoom(svg, moldura);
     }).catch((erro) => {
       console.error(erro);
       if (vez === this.vez) aviso.textContent = 'Não foi possível carregar o mapa da zona. Tente de novo mais tarde.';

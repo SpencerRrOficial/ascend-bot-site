@@ -81,7 +81,10 @@ export class Mapa {
     }
 
     this.elementos = new Map();
+    this.formas = new Map();
+    this.rotulosDaZona = new Map();
     for (const z of zonas) {
+      this.formas.set(z.id, caminho(z.forma));
       const p = el('path', { d: caminho(z.forma), class: `zona cat-${z.cat} bioma-${z.bioma || 'nenhum'}`, 'data-id': z.id });
       const titulo = el('title');
       titulo.textContent = z.nome;
@@ -92,14 +95,20 @@ export class Mapa {
       const nome = el('text', { x: z.x, y: -z.y, class: `rotulo ${z.cat === 'cidade' ? 'rotulo-cidade' : ''}` });
       nome.textContent = z.nome;
       rotulos.append(nome);
+      this.rotulosDaZona.set(z.id, [nome]);
       if (z.tier && z.cat !== 'cidade') {
         const t = el('text', { x: z.x, y: -z.y, dy: '1.25em', class: 'rotulo-tier' });
         t.textContent = `T${z.tier}`;
         rotulos.append(t);
+        this.rotulosDaZona.get(z.id).push(t);
       }
     }
     this.camada = el('g');
-    this.camada.append(oceano, oceanoOndas, aguaRasa, areia, camadaZonas, paisagem, camadaPontos, rotulos);
+    // Filtro: um véu escuro por cima das zonas que não passam e um contorno dourado nas que passam
+    // (dois caminhos só, refeitos a cada mudança de filtro).
+    this.veu = el('path', { d: '', class: 'veu', ...sem });
+    this.destaque = el('path', { d: '', class: 'destaque', ...sem });
+    this.camada.append(oceano, oceanoOndas, aguaRasa, areia, camadaZonas, paisagem, this.veu, this.destaque, camadaPontos, rotulos);
     this.svg.replaceChildren(defs, this.camada);
   }
 
@@ -292,16 +301,22 @@ export class Mapa {
     if (avisar) this.aoSelecionar(this.selecionada ? this.zonas.get(this.selecionada) : null);
   }
 
-  /** Apaga as zonas que não passam no filtro. */
+  /** Escurece as zonas que não passam no filtro e destaca as que passam. */
   filtrar(teste) {
     let visiveis = 0;
+    const apagadas = [], acesas = [];
     for (const [id, p] of this.elementos) {
       const passa = teste(this.zonas.get(id));
       p.classList.toggle('apagada', !passa);
       for (const icone of this.pontosDaZona.get(id) || []) icone.classList.toggle('apagada', !passa);
+      for (const r of this.rotulosDaZona.get(id) || []) r.classList.toggle('apagada', !passa);
+      (passa ? acesas : apagadas).push(this.formas.get(id));
       if (passa) visiveis++;
     }
-    this.svg.classList.toggle('filtrando', visiveis < this.elementos.size);
+    const filtrando = visiveis < this.elementos.size;
+    this.svg.classList.toggle('filtrando', filtrando);
+    this.veu.setAttribute('d', filtrando ? apagadas.join('') : '');
+    this.destaque.setAttribute('d', filtrando ? acesas.join('') : '');
     return visiveis;
   }
 

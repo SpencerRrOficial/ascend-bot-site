@@ -95,7 +95,9 @@
 .albion-svg.modo-perigo .cat-cidade { fill: var(--z-cidade); stroke: #fff3c4; }
 .albion-svg.modo-perigo .icone:not(.icone-cidade) { display: none; }
 
-.albion-svg .zona.apagada { opacity: .15; }
+.albion-svg .veu { fill: #060c1f; fill-opacity: .84; stroke: none; pointer-events: none; }
+.albion-svg .destaque { fill: none; stroke: #fff6d8; stroke-width: calc(1.6px * var(--u, .3)); stroke-linejoin: round; pointer-events: none; }
+.albion-svg .rotulos .apagada { opacity: .25; }
 @media (hover: hover) { .albion-svg:not(.mexendo) .zona:hover { stroke: var(--ouro2); stroke-width: calc(2.4px * var(--u, .3)); } }
 .albion-svg .zona.selecionada { stroke: #fff5cc; stroke-width: calc(3.2px * var(--u, .3)); opacity: 1; }
 
@@ -119,7 +121,6 @@
 .albion-svg .p-estrada { fill: none; stroke: #ead9ab; stroke-width: calc(1.5px * var(--u, .3)); stroke-dasharray: 1.2 .9; stroke-linecap: round; opacity: .75; }
 .albion-svg.modo-perigo .paisagem path:not(.p-estrada) { display: none; }
 .albion-svg.modo-perigo .p-estrada { stroke: rgba(232, 190, 74, .35); stroke-dasharray: none; }
-.albion-svg.filtrando .paisagem { opacity: .28; }
 
 /* castelos, torres, dungeons e portais (posição tirada dos dados, aproximada dentro da zona) */
 .albion-svg .ponto { display: none; fill-rule: evenodd; stroke: #1b1206; stroke-width: calc(.9px * var(--u, .3)); cursor: pointer; }
@@ -132,7 +133,7 @@
 .albion-svg .ponto-portal_inferno { fill: #ff7043; }
 .albion-svg .ponto-covil_contrabandistas { fill: #d6d6d6; }
 .albion-svg .ponto-cidade { display: block; fill: #f1cf6a; stroke: #4a3200; stroke-width: calc(.5px * var(--u, .3)); }
-.albion-svg .ponto.apagada { opacity: .2; }
+.albion-svg .ponto.apagada { opacity: .12; }
 @media (hover: hover) { .albion-svg:not(.mexendo) .ponto:hover { stroke: #fff5cc; stroke-width: calc(1.6px * var(--u, .3)); } }
 .pagina-albion .ceu-festa { display: none; }
 
@@ -233,6 +234,20 @@
 /* ---------------------------------------------------------------- Avalon */
 .albion-avalon-filtros { display: grid; gap: 10px; margin-bottom: 6px; }
 .albion-suave { color: var(--suave); font-size: .85rem; }
+.albion-melhores { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linha); }
+.albion-melhores[hidden] { display: none; }
+.albion-melhores h2 { margin: 0 0 4px; font-family: var(--titulo); font-size: 1rem; color: var(--ouro2); }
+.albion-melhores p { margin: 0 0 8px; }
+.albion-melhores ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: melhor; }
+.albion-melhores li { counter-increment: melhor; }
+.albion-melhor {
+  display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 2px 8px; width: 100%; padding: 8px 10px;
+  text-align: left; font: inherit; color: var(--texto); background: var(--marinho3); border: 1px solid var(--linha); border-radius: 11px; cursor: pointer;
+}
+.albion-melhor::before { content: counter(melhor); grid-row: 1 / 3; min-width: 18px; font-weight: 800; color: var(--ouro); text-align: center; }
+.albion-melhor strong { font-size: .9rem; }
+.albion-melhor small { grid-column: 2 / -1; color: var(--suave); font-size: .76rem; }
+.albion-melhor:hover, .albion-melhor:focus-visible { border-color: var(--ouro); }
 .albion-lista-avalon { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .albion-lista-avalon li {
   display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 12px; border-radius: 12px;
@@ -275,7 +290,15 @@
   background: radial-gradient(ellipse at 50% 45%, #10284a, #081430 75%); border: 1px solid rgba(232, 190, 74, .3);
 }
 .zp-carregando { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 12px; text-align: center; font-size: .85rem; color: var(--suave); }
-.mm-svg { display: block; width: 100%; height: 100%; }
+.mm-svg { display: block; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.zp-com-zoom .mm-svg { cursor: grab; }
+.zp-com-zoom .mm-svg:active { cursor: grabbing; }
+.zp-zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 5px; }
+.zp-zoom button {
+  width: 32px; height: 32px; padding: 0; border-radius: 9px; font: inherit; font-size: 1.05rem; line-height: 1; cursor: pointer;
+  color: var(--ouro2); background: rgba(10, 20, 48, .9); border: 1px solid rgba(232, 190, 74, .4);
+}
+.zp-zoom button:hover, .zp-zoom button:focus-visible { border-color: var(--ouro); }
 .mm-svg .mm-agua { fill: none; stroke: rgba(84, 170, 205, .35); stroke-width: 4; stroke-linejoin: round; }
 .mm-svg .mm-chao { stroke-width: .9; stroke-linejoin: round; }
 .mm-svg .mm-chao.cat-azul { stroke: #78b0ff; }
@@ -301,8 +324,8 @@
 .mm-svg .mm-clicavel:focus .mm-fundo, .mm-svg .mm-clicavel:hover .mm-fundo { fill: var(--ouro); }
 .mm-svg .mm-clicavel:hover path, .mm-svg .mm-clicavel:focus path { fill: #1a1200; }
 .mm-svg .mm-rotulo {
-  font-family: var(--titulo); font-size: 4.2px; font-weight: 700; fill: #e9eefc; dominant-baseline: middle;
-  paint-order: stroke; stroke: #081430; stroke-width: 1.1px; stroke-linejoin: round; pointer-events: none;
+  font-family: var(--titulo); font-size: calc(4.2px / var(--mmk, 1)); font-weight: 700; fill: #e9eefc; dominant-baseline: middle;
+  paint-order: stroke; stroke: #081430; stroke-width: calc(1.1px / var(--mmk, 1)); stroke-linejoin: round; pointer-events: none;
 }
 .mm-svg.sem-saidas [data-grupo="saidas"], .mm-svg.sem-dungeons [data-grupo="dungeons"], .mm-svg.sem-castelos [data-grupo="castelos"],
 .mm-svg.sem-cidade [data-grupo="cidade"], .mm-svg.sem-portais [data-grupo="portais"], .mm-svg.sem-outros [data-grupo="outros"] { display: none; }

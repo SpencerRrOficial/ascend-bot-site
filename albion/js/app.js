@@ -82,17 +82,24 @@ function mostrarFicha(z, painel) {
 // ------------------------------------------------------------ filtros
 
 function montarFiltros(zonas, dados, mapa) {
-  const { nomes, faccoes } = dados;
+  const { nomes, faccoes, textosZonas, encantamento } = dados;
+  const profissoes = textosZonas.ideal.recursos;
   const unicos = (lista) => [...new Set(lista.filter((v) => v != null))];
+  const tiersRecurso = unicos(zonas.flatMap((z) => Object.values(z.recursos || {}).flat())).sort((a, b) => a - b);
+  // recursos que contam para o filtro: as profissões escolhidas, ou todos se nenhuma
+  const recursosAlvo = (z, esc) => Object.keys(z.recursos || {}).filter((r) => !esc.recurso.size || esc.recurso.has(r));
   const grupos = [
+    { chave: 'recurso', titulo: 'Profissão (coleta)', opcoes: Object.keys(nomes.recursos),
+      nome: (v) => `${(profissoes[v] || [v])[0]} · ${rotulo('recursos', nomes, v)}`,
+      teste: (z, sel) => [...sel].some((r) => z.recursos && z.recursos[r]) },
+    { chave: 'tierRecurso', titulo: 'Tier do recurso', opcoes: tiersRecurso, nome: (v) => `T${v}`,
+      teste: (z, sel, esc) => recursosAlvo(z, esc).some((r) => z.recursos[r].some((t) => sel.has(t))) },
     { chave: 'cat', titulo: 'Tipo de zona', opcoes: ['azul', 'amarela', 'vermelha', 'preta', 'cidade'],
       nome: (v) => rotulo('categorias', nomes, v), valor: (z) => z.cat },
-    { chave: 'tier', titulo: 'Tier', opcoes: unicos(zonas.filter((z) => z.cat !== 'cidade').map((z) => z.tier)).sort((a, b) => a - b),
+    { chave: 'tier', titulo: 'Tier da zona', opcoes: unicos(zonas.filter((z) => z.cat !== 'cidade').map((z) => z.tier)).sort((a, b) => a - b),
       nome: (v) => `T${v}`, valor: (z) => z.tier },
     { chave: 'bioma', titulo: 'Bioma', opcoes: unicos(zonas.map((z) => z.bioma)),
       nome: (v) => rotulo('biomas', nomes, v), valor: (z) => z.bioma },
-    { chave: 'recurso', titulo: 'Recurso', opcoes: Object.keys(nomes.recursos),
-      nome: (v) => rotulo('recursos', nomes, v), teste: (z, sel) => [...sel].some((r) => z.recursos && z.recursos[r]) },
     { chave: 'dona', titulo: 'Facção dona do território', opcoes: faccoes.map((f) => f.id),
       nome: (v) => rotulo('faccoes', nomes, v), valor: (z) => z.dona },
   ];
@@ -123,7 +130,7 @@ function montarFiltros(zonas, dados, mapa) {
     return grupos.every((g) => {
       const sel = escolhidos[g.chave];
       if (!sel.size) return true;
-      return g.teste ? g.teste(z, sel) : sel.has(g.valor(z));
+      return g.teste ? g.teste(z, sel, escolhidos) : sel.has(g.valor(z));
     });
   }
 
@@ -134,6 +141,58 @@ function montarFiltros(zonas, dados, mapa) {
     const contador = $('#contador-filtros');
     contador.hidden = !ativos;
     contador.textContent = ativos;
+    melhores();
+  }
+
+  // "Onde coletar": com uma profissão escolhida, lista as zonas que passam no filtro, da melhor para a pior.
+  // Regra (sem IA): maior tier do recurso na zona; empate -> maior chance de vir encantado nesse tier;
+  // depois, a zona mais segura.
+  const PERIGO = { cidade: 0, azul: 1, amarela: 2, vermelha: 3, preta: 4 };
+  function chanceEncantado(z, tier) {
+    const tab = encantamento[z.encantamento];
+    const v = tab && (tab[String(tier)] || tab.demais);
+    return tier >= 4 && v ? Math.round((100 - v[0]) * 10) / 10 : 0;
+  }
+  function melhores() {
+    const caixa = $('#melhores');
+    const sel = escolhidos.recurso;
+    if (!sel.size) { caixa.hidden = true; return; }
+    const tiersSel = escolhidos.tierRecurso;
+    const linhas = [];
+    for (const z of zonas) {
+      if (!passa(z)) continue;
+      for (const r of recursosAlvo(z, escolhidos)) {
+        const tiers = z.recursos[r].filter((t) => !tiersSel.size || tiersSel.has(t));
+        if (!tiers.length) continue;
+        const tier = Math.max(...tiers);
+        linhas.push({ z, r, tier, enc: chanceEncantado(z, tier) });
+      }
+    }
+    linhas.sort((a, b) => b.tier - a.tier || b.enc - a.enc || PERIGO[a.z.cat] - PERIGO[b.z.cat] || a.z.nome.localeCompare(b.z.nome));
+    const nomesProf = [...sel].map((r) => (profissoes[r] || [r])[0].toLowerCase());
+    $('#melhores-titulo').textContent = `Onde coletar: ${nomesProf.join(', ')}`;
+    $('#melhores-regra').textContent = linhas.length
+      ? 'Do maior tier para o menor; no empate, mais chance de recurso encantado e depois a zona mais segura.'
+      : 'Nenhuma zona com esse recurso nos filtros escolhidos.';
+    const itens = linhas.slice(0, 12).map(({ z, r, tier, enc }) => {
+      const li = criar('li');
+      const b = criar('button', 'albion-melhor');
+      b.type = 'button';
+      const info = [`${rotulo('recursos', nomes, r)} até T${tier}`];
+      if (enc) info.push(`${String(enc).replace('.', ',')}% encantado`);
+      info.push(rotulo('categorias', nomes, z.cat));
+      b.append(criar('span', `albion-ponto cat-${z.cat}`), criar('strong', null, z.nome), criar('small', null, info.join(' · ')));
+      b.addEventListener('click', () => {
+        if (MOBILE.matches) document.querySelector('[data-fechar="filtros"]')?.click();
+        mapa.selecionar(z.id);
+        mapa.focar(z.id);
+      });
+      li.append(b);
+      return li;
+    });
+    if (linhas.length > 12) itens.push(criar('li', 'albion-suave', `…e mais ${linhas.length - 12} no mapa.`));
+    $('#melhores-lista').replaceChildren(...itens);
+    caixa.hidden = false;
   }
 
   $('#limpar-filtros').addEventListener('click', () => {
